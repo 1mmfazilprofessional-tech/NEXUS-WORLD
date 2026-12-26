@@ -141,4 +141,5 @@ function resizeWorld(){if(!renderer||!camera)return;camera.aspect=innerWidth/inn
 $("#soundToggle").addEventListener("click",()=>{const b=$("#soundToggle .sound-bars");b.classList.toggle("off");showToast(b.classList.contains("off")?"INTERFACE SOUND OFF":"INTERFACE SOUND ON")});
 try{initWorld()}catch(err){console.error("3D initialization failed:",err);$("#worldCanvas").classList.add("fallback");showToast("3D MODE UNAVAILABLE · SHOWING CINEMATIC FALLBACK")}
 updateActive();
+if(renderer) setWorldMood(0);
 setTimeout(()=>$("#bootScreen").classList.add("done"),1550);
