@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070d15" />
+  <meta name="description" content="NEXA WORLD — an interactive future-city operating system. Explore a living digital twin of tomorrow, created by Mohammed Fazil." />
+  <meta property="og:title" content="NEXA WORLD — The Future City Operating System" />
+  <meta property="og:description" content="Enter a living city of autonomous mobility, intelligent infrastructure and future worlds." />
+  <title>NEXA WORLD — The Future City Operating System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div class="boot-screen" id="bootScreen">
+    <div class="boot-mark">N<span>/</span>W</div>
+    <div class="boot-copy"><span>INITIALIZING CITY SYSTEMS</span><div class="boot-line"><i></i></div></div>
+    <div class="boot-version">NEXA WORLD <span>·</span> BUILD 2070.01</div>
+  </div>
+
+  <div class="world-shell" id="worldShell">
+    <div class="world-canvas" id="worldCanvas" aria-hidden="true"></div>
+    <div class="world-vignette"></div>
+    <div class="world-grain"></div>
+    <div class="world-horizon"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#world" aria-label="NEXA WORLD home">
+        <span class="brand-symbol"><i></i><i></i><i></i></span>
+        <span class="brand-name">NEXA<span>WORLD</span></span>
+      </a>
+      <div class="top-center"><span class="live-dot"></span><span id="systemStatus">CITY NETWORK ONLINE</span><span class="top-divider"></span><span>EARTH / 2070</span></div>
+      <div class="top-actions">
+        <button class="icon-button" id="soundToggle" aria-label="Toggle interface sound" title="Toggle interface sound"><span class="sound-bars"><i></i><i></i><i></i><i></i></span></button>
+        <button class="menu-button" id="overviewButton"><span>OVERVIEW</span><b>↗</b></button>
+      </div>
+    </header>
+
+    <div class="side-rail">
+      <span class="rail-label">EXPERIENCE INDEX</span>
+      <div class="rail-dots" id="railDots" aria-label="Experience scenes">
+        <button class="rail-dot active" data-go="0" aria-label="Scene 1: Nexus World"><span>01</span></button>
+        <button class="rail-dot" data-go="1" aria-label="Scene 2: Aero Grid"><span>02</span></button>
+        <button class="rail-dot" data-go="2" aria-label="Scene 3: City Forge"><span>03</span></button>
+        <button class="rail-dot" data-go="3" aria-label="Scene 4: Nexus Control"><span>04</span></button>
+        <button class="rail-dot" data-go="4" aria-label="Scene 5: Future Lab"><span>05</span></button>
+        <button class="rail-dot" data-go="5" aria-label="Scene 6: Autonomous City"><span>06</span></button>
+        <button class="rail-dot" data-go="6" aria-label="Scene 7: Beyond Earth"><span>07</span></button>
+        <button class="rail-dot" data-go="7" aria-label="Scene 8: Ocean Frontier"><span>08</span></button>
+        <button class="rail-dot" data-go="8" aria-label="Scene 9: The 2070 Horizon"><span>09</span></button>
+      </div>
+      <span class="rail-current" id="railCurrent">01 — 09</span>
+    </div>
+
+    <main class="story-viewport" id="storyViewport">
+      <div class="story-track" id="storyTrack">
+        <section class="story-panel panel-world" data-scene="0" aria-label="Nexa World introduction">
+          <div class="panel-wash"></div>
+          <div class="scene-meta"><span>01 / THE CITY</span><span>LAT 00° · LONG 2070</span></div>
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> A NEW ERA OF URBAN INTELLIGENCE</div>
+            <h1>THE FUTURE<br>IS <em>ALREADY</em><br>IN MOTION<span class="title-period">.</span></h1>
+            <p class="hero-description">A living digital twin of tomorrow. Explore the systems, spaces and ideas shaping the next generation of civilization.</p>
+            <div class="hero-actions">
+              <button class="primary-button" data-action="enter-city"><span>ENTER THE CITY</span><b>↗</b></button>
+              <span class="micro-note">AN INTERACTIVE FUTURE, NOT A STATIC VISION</span>
+            </div>
+          </div>
+          <div class="hero-coordinate"><span>NEO METROPOLIS</span><b>35.6812° N</b><b>139.7671° E</b></div>
+          <div class="hero-bottom"><span>SCROLL TO MOVE THROUGH TOMORROW</span><div class="scroll-glyph"><i></i></div><span>01 — 09</span></div>
+          <div class="world-card glass-card">
+            <div class="card-topline"><span>GLOBAL CITY STATUS</span><span class="status-live">● LIVE SIMULATION</span></div>
+            <div class="world-card-main"><strong>2070</strong><span>THE NEXT<br>CHAPTER</span></div>
+            <div class="mini-metrics"><div><span>URBAN ZONES</span><b>08</b></div><div><span>ACTIVE SYSTEMS</span><b>24</b></div><div><span>NETWORK</span><b>99.8%</b></div></div>
+          </div>
+          <div class="scene-index">N / 01</div>
+        </section>
+
+        <section class="story-panel panel-aero" data-scene="1" aria-label="Aero Grid flying mobility">
+          <div class="panel-wash"></div><div class="scene-meta"><span>02 / AERIAL MOBILITY</span><span>FLIGHT NETWORK · AG-01</span></div>
+          <div class="section-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> ABOVE THE LIMITS</div>
+            <h2>THE SKY<br>IS THE <em>NEW ROAD.</em></h2>
+            <p>Autonomous air mobility choreographs a new layer of the city. Routes, vertiports and intelligent flight corridors move as one connected network.</p>
+            <div class="feature-tags"><span>01 / AUTONOMOUS FLIGHT</span><span>02 / DYNAMIC ROUTING</span><span>03 / VERTIPORT NETWORK</span></div>
+          </div>
+          <div class="control-card glass-card">
+            <div class="card-topline"><span>AERO GRID / NETWORK</span><span class="status-live">● SIMULATED</span></div>
+            <div class="big-reading"><strong id="flightCount">128</strong><span>ACTIVE AIRCRAFT</span></div>
+            <div class="control-row"><label for="trafficRange">AIR TRAFFIC DENSITY</label><output id="trafficValue">64%</output></div>
+            <input id="trafficRange" type="range" min="10" max="100" value="64" />
+            <div class="route-status"><span><i class="status-dot"></i> NORTH SKYWAY</span><b>OPTIMAL</b></div>
+            <div class="route-status"><span><i class="status-dot amber"></i> CENTRAL CORRIDOR</span><b id="corridorStatus">ACTIVE</b></div>
+            <button class="small-action" data-action="toggle-corridor">TOGGLE CENTRAL CORRIDOR <span>↗</span></button>
+          </div>
+          <div class="scene-caption">AERIAL NETWORK / LAYER 02</div><div class="scene-index">N / 02</div>
+        </section>
+
+        <section class="story-panel panel-forge" data-scene="2" aria-label="City Forge construction">
+          <div class="panel-wash"></div><div class="scene-meta"><span>03 / ARCHITECTURE</span><span>URBAN FABRICATION · CF-03</span></div>
+          <div class="section-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> DESIGN THE IMPOSSIBLE</div>
+            <h2>A CITY THAT<br>BUILDS <em>ITSELF.</em></h2>
+            <p>Shape the skyline. Add vertical districts, skybridges and next-generation towers. Every new structure becomes part of a connected urban system.</p>
+            <div class="forge-readout"><span>YOUR CITY / CURRENT BUILD</span><strong id="buildingCount">148</strong><small>STRUCTURES IN THE MODEL</small></div>
+          </div>
+          <div class="control-card glass-card">
+            <div class="card-topline"><span>CITY FORGE / CONSTRUCTION</span><span class="status-live">● EDIT MODE</span></div>
+            <div class="forge-preview"><div class="forge-wire"></div><div><span>PROPOSED STRUCTURE</span><b id="forgeType">SKY TOWER</b></div></div>
+            <div class="control-row"><label for="towerHeight">TOWER HEIGHT</label><output id="towerHeightValue">420 M</output></div>
+            <input id="towerHeight" type="range" min="120" max="900" step="20" value="420" />
+            <div class="forge-options"><button class="forge-option selected" data-build="tower">TOWER</button><button class="forge-option" data-build="bridge">SKYBRIDGE</button><button class="forge-option" data-build="hub">TRANSIT HUB</button></div>
+            <button class="small-action" data-action="construct">+ ADD TO CITY MODEL <span>↗</span></button>
+          </div>
+          <div class="scene-caption">GENERATIVE ARCHITECTURE / LIVE MODEL</div><div class="scene-index">N / 03</div>
+        </section>
+
+        <section class="story-panel panel-control" data-scene="3" aria-label="Nexus Control operations">
+          <div class="panel-wash"></div><div class="scene-meta"><span>04 / CITY OPERATIONS</span><span>COMMAND LAYER · NC-04</span></div>
+          <div class="section-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> ONE CITY. ONE INTELLIGENCE.</div>
+            <h2>EVERYTHING<br>IN <em>SYNC.</em></h2>
+            <p>The operational nervous system of the metropolis. Monitor energy, mobility and infrastructure, then respond to events across the urban network.</p>
+            <div class="control-status"><span class="pulse-ring"></span><div><b>ALL CORE SYSTEMS NOMINAL</b><small>LAST SYSTEM CYCLE · JUST NOW</small></div></div>
+          </div>
+          <div class="ops-card glass-card">
+            <div class="card-topline"><span>NEXUS CONTROL / OVERVIEW</span><span class="status-live">● CONNECTED</span></div>
+            <div class="ops-grid">
+              <div class="ops-metric"><span>ENERGY GRID</span><b id="energyMetric">86<small>%</small></b><div class="metric-track"><i style="width:86%"></i></div><em>STABLE OUTPUT</em></div>
+              <div class="ops-metric"><span>TRANSIT FLOW</span><b id="transitMetric">94<small>%</small></b><div class="metric-track"><i style="width:94%"></i></div><em>OPTIMAL ROUTING</em></div>
+              <div class="ops-metric"><span>WATER RESERVE</span><b>78<small>%</small></b><div class="metric-track"><i style="width:78%"></i></div><em>NORMAL CAPACITY</em></div>
+              <div class="ops-metric"><span>NETWORK HEALTH</span><b>99<small>.8%</small></b><div class="metric-track"><i style="width:99.8%"></i></div><em>ALL NODES ACTIVE</em></div>
+            </div>
+            <div class="control-row"><label for="energyRange">ENERGY ALLOCATION</label><output id="energyValue">86%</output></div>
+            <input id="energyRange" type="range" min="30" max="100" value="86" />
+            <button class="small-action" data-action="emergency">RUN EMERGENCY DRILL <span>↗</span></button>
+          </div>
+          <div class="scene-caption">CITY OPERATIONS / COMMAND INTERFACE</div><div class="scene-index">N / 04</div>
+        </section>
+
+        <section class="story-panel panel-lab" data-scene="4" aria-label="Future Lab simulation">
+          <div class="panel-wash"></div><div class="scene-meta"><span>05 / SCENARIO INTELLIGENCE</span><span>EXPERIMENTAL SYSTEMS · FL-05</span></div>
+          <div class="section-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> TEST TOMORROW, TODAY</div>
+            <h2>WHAT IF<br>WE <em>REIMAGINE?</em></h2>
+            <p>Run controlled what-if scenarios. Change the conditions, calculate the impact and understand the trade-offs before the city makes its next move.</p>
+            <div class="lab-note"><span>SIMULATION ENGINE</span><b>DETERMINISTIC MODEL / LOCAL</b><small>Outputs are scenario estimates, not real-world forecasts.</small></div>
+          </div>
+          <div class="control-card glass-card lab-card">
+            <div class="card-topline"><span>FUTURE LAB / SCENARIO 001</span><span class="status-live">● READY</span></div>
+            <div class="control-row"><label for="populationRange">POPULATION CHANGE</label><output id="populationValue">+25%</output></div>
+            <input id="populationRange" type="range" min="0" max="100" step="5" value="25" />
+            <div class="control-row"><label for="greenRange">GREEN INFRASTRUCTURE</label><output id="greenValue">40%</output></div>
+            <input id="greenRange" type="range" min="0" max="100" step="5" value="40" />
+            <div class="control-row"><label for="mobilityRange">AUTONOMOUS MOBILITY</label><output id="mobilityValue">70%</output></div>
+            <input id="mobilityRange" type="range" min="0" max="100" step="5" value="70" />
+            <button class="primary-button lab-run" data-action="run-simulation"><span>RUN SCENARIO</span><b>↗</b></button>
+            <div class="scenario-results" id="scenarioResults" aria-live="polite"><span>PROJECTED MOBILITY LOAD</span><b>—</b><small>Run a scenario to calculate its outcomes.</small></div>
+          </div>
+          <div class="scene-caption">FUTURE LAB / SCENARIO SIMULATION</div><div class="scene-index">N / 05</div>
+        </section>
+
+        <section class="story-panel panel-auto" data-scene="5" aria-label="Autonomous city">
+          <div class="panel-wash"></div><div class="scene-meta"><span>06 / AUTONOMOUS SYSTEMS</span><span>ROBOTIC INFRASTRUCTURE · AX-06</span></div>
+          <div class="section-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> THE CITY, SELF-ORCHESTRATED</div>
+            <h2>INTELLIGENCE<br>IN <em>EVERY LAYER.</em></h2>
+            <p>From robotic construction to predictive maintenance, autonomous systems coordinate the everyday work of a city designed to keep evolving.</p>
+            <div class="autonomy-list"><div><i>01</i><span>ROBOTIC CONSTRUCTION</span><b>ACTIVE</b></div><div><i>02</i><span>PREDICTIVE MAINTENANCE</span><b>ACTIVE</b></div><div><i>03</i><span>ADAPTIVE INFRASTRUCTURE</span><b>ACTIVE</b></div></div>
+          </div>
+          <div class="control-card glass-card">
+            <div class="card-topline"><span>AUTONOMY / FLEET MANAGEMENT</span><span class="status-live">● SIMULATED</span></div>
+            <div class="robot-visual"><div class="robot-core"><span>AI</span></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div></div>
+            <div class="big-reading"><strong id="robotCount">2,480</strong><span>CONNECTED UNITS</span></div>
+            <div class="control-row"><label for="robotRange">AUTONOMY DEPLOYMENT</label><output id="robotValue">72%</output></div>
+            <input id="robotRange" type="range" min="10" max="100" value="72" />
+            <div class="route-status"><span><i class="status-dot"></i> MAINTENANCE SWARM</span><b>DEPLOYED</b></div>
+            <div class="route-status"><span><i class="status-dot"></i> BUILD SYSTEMS</span><b>READY</b></div>
+          </div>
+          <div class="scene-caption">AUTONOMOUS INFRASTRUCTURE / NETWORK 06</div><div class="scene-index">N / 06</div>
+        </section>
+
+        <section class="story-panel panel-space" data-scene="6" aria-label="Beyond Earth orbital infrastructure">
+          <div class="panel-wash"></div><div class="scene-meta"><span>07 / ORBITAL FRONTIER</span><span>EARTH–ORBIT NETWORK · BE-07</span></div>
+          <div class="section-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> THE CITY HAS NO EDGE</div>
+            <h2>BEYOND THE<br><em>ATMOSPHERE.</em></h2>
+            <p>Extend the urban network into orbit. Explore conceptual spaceports, orbital habitats and an elevator system connecting Earth to the next frontier.</p>
+            <div class="space-coordinates"><span>ORBITAL ALTITUDE</span><b>35,786 KM</b><span>GEOSTATIONARY CONCEPT / GEO</span></div>
+          </div>
+          <div class="control-card glass-card">
+            <div class="card-topline"><span>ORBITAL NETWORK / BEYOND</span><span class="status-live">● CONCEPT MODEL</span></div>
+            <div class="orbit-readout"><div class="orbit-graphic"><i></i><b></b></div><div><span>ORBITAL LINK</span><strong id="orbitalState">STANDBY</strong><small>EARTH ↔ HIGH ORBIT</small></div></div>
+            <div class="route-status"><span>SPACE ELEVATOR</span><b>CONCEPTUAL</b></div>
+            <div class="route-status"><span>HABITAT NETWORK</span><b>PLANNED</b></div>
+            <button class="small-action" data-action="toggle-orbit">ACTIVATE ORBITAL LINK <span>↗</span></button>
+            <p class="fine-print">Speculative concept visualization. Not an operational aerospace system.</p>
+          </div>
+          <div class="scene-caption">BEYOND EARTH / ORBITAL CONCEPTS</div><div class="scene-index">N / 07</div>
+        </section>
+
+        <section class="story-panel panel-ocean" data-scene="7" aria-label="Ocean Frontier underwater city">
+          <div class="panel-wash"></div><div class="scene-meta"><span>08 / OCEAN FRONTIER</span><span>BLUE HABITAT NETWORK · OF-08</span></div>
+          <div class="section-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> A NEW KIND OF HORIZON</div>
+            <h2>THE NEXT<br>FRONTIER IS <em>BLUE.</em></h2>
+            <p>Explore a speculative ocean habitat where research domes, submersible transit and marine monitoring create a new relationship with the deep.</p>
+            <div class="ocean-depth"><span>CONCEPTUAL DEPTH</span><strong id="depthReadout">1,200 M</strong><small>ABOVE THE ABYSSAL PLAIN</small></div>
+          </div>
+          <div class="control-card glass-card">
+            <div class="card-topline"><span>OCEAN FRONTIER / HABITAT</span><span class="status-live">● CONCEPT MODEL</span></div>
+            <div class="control-row"><label for="depthRange">HABITAT DEPTH</label><output id="depthValue">1,200 M</output></div>
+            <input id="depthRange" type="range" min="100" max="4000" step="100" value="1200" />
+            <div class="route-status"><span><i class="status-dot"></i> PRESSURE SHELL</span><b>MONITORED</b></div>
+            <div class="route-status"><span><i class="status-dot"></i> MARINE SENSORS</span><b>CONNECTED</b></div>
+            <button class="small-action" data-action="toggle-submersible">DEPLOY SUBMERSIBLE <span>↗</span></button>
+            <p class="fine-print">Illustrative future habitat, not a real underwater settlement.</p>
+          </div>
+          <div class="scene-caption">OCEAN FRONTIER / DEEP HABITAT</div><div class="scene-index">N / 08</div>
+        </section>
+
+        <section class="story-panel panel-horizon" data-scene="8" aria-label="The 2070 Horizon and creator">
+          <div class="panel-wash"></div><div class="scene-meta"><span>09 / THE NEXT CHAPTER</span><span>HORIZON PROTOCOL · 2070</span></div>
+          <div class="horizon-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> TOMORROW IS A PLACE WE CREATE</div>
+            <h2>THE FUTURE<br>IS <em>OPEN.</em></h2>
+            <p>NEXA WORLD is an exploration of what cities could become when imagination meets engineering. The next horizon is not waiting to be discovered. It is waiting to be designed.</p>
+            <div class="creator-block"><span>AN EXPERIMENT IN FUTURE SYSTEMS</span><strong>CREATED BY<br><em>MOHAMMED FAZIL</em></strong><a href="mailto:1mmfazilprofessional@gmail.com">1mmfazilprofessional@gmail.com <b>↗</b></a></div>
+            <div class="end-actions"><button class="primary-button" data-action="restart"><span>RE-ENTER NEXA WORLD</span><b>↗</b></button><a href="https://github.com/1mmfazilprofessional-tech/NEXUS-WORLD" target="_blank" rel="noreferrer">EXPLORE THE SOURCE ↗</a></div>
+          </div>
+          <div class="horizon-mark">N<span>/</span>W</div><div class="scene-caption">NEXA WORLD / CREATED BY MOHAMMED FAZIL</div><div class="scene-index">N / 09</div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="bottom-left"><span class="coordinate-pip"></span><span id="locationLabel">NEO METROPOLIS / CENTRAL DISTRICT</span></div>
+      <div class="bottom-progress"><span id="progressLabel">01</span><div class="progress-track"><i id="progressFill"></i></div><span>09</span></div>
+      <div class="bottom-right"><button id="prevButton" aria-label="Previous scene">←</button><span>SCROLL / DRAG</span><button id="nextButton" aria-label="Next scene">→</button></div>
+    </footer>
+
+    <div class="overview-panel" id="overviewPanel" aria-hidden="true">
+      <div class="overview-head"><div><span class="eyebrow">NEXA WORLD / NAVIGATION</span><h3>CHOOSE YOUR <em>DESTINATION.</em></h3></div><button id="closeOverview" aria-label="Close overview">×</button></div>
+      <div class="overview-grid">
+        <button data-go="0"><span>01</span><b>NEXUS WORLD</b><small>THE CITY</small></button><button data-go="1"><span>02</span><b>AERO GRID</b><small>AERIAL MOBILITY</small></button><button data-go="2"><span>03</span><b>CITY FORGE</b><small>ARCHITECTURE</small></button><button data-go="3"><span>04</span><b>NEXUS CONTROL</b><small>OPERATIONS</small></button><button data-go="4"><span>05</span><b>FUTURE LAB</b><small>SIMULATION</small></button><button data-go="5"><span>06</span><b>AUTONOMOUS CITY</b><small>ROBOTIC SYSTEMS</small></button><button data-go="6"><span>07</span><b>BEYOND EARTH</b><small>ORBITAL FRONTIER</small></button><button data-go="7"><span>08</span><b>OCEAN FRONTIER</b><small>BLUE HABITATS</small></button><button data-go="8"><span>09</span><b>THE 2070 HORIZON</b><small>CREATOR / NEXT CHAPTER</small></button>
+      </div>
+      <div class="overview-foot"><span>CREATED BY MOHAMMED FAZIL</span><a href="mailto:1mmfazilprofessional@gmail.com">1mmfazilprofessional@gmail.com</a></div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="mobile-hint" id="mobileHint">SWIPE LEFT OR RIGHT TO EXPLORE <span>↔</span></div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
