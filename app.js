@@ -51,7 +51,6 @@ function handleAction(action){
   if(action==="restart"){goTo(0);showToast("WELCOME BACK TO NEXA WORLD")}
 }
 let submersible=false;
-function range(id,output,format,v=>{}){}
 function bindRange(id,output,fn){const el=$("#"+id);if(!el)return;const update=()=>{const v=Number(el.value);$("#"+output).textContent=fn(v);const pct=(v-Number(el.min))/(Number(el.max)-Number(el.min))*100;el.style.background=`linear-gradient(90deg,var(--cyan) ${pct}%,#34505d ${pct}%)`};el.addEventListener("input",update);update()}
 bindRange("trafficRange","trafficValue",v=>v+"%");
 $("#trafficRange").addEventListener("input",e=>$("#flightCount").textContent=Math.round(35+Number(e.target.value)*1.45));
