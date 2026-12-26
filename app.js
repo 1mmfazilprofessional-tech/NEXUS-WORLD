@@ -7,7 +7,7 @@ const isMobile = matchMedia("(max-width: 640px)").matches;
 const viewport=$("#storyViewport"), track=$("#storyTrack"), panels=$$(".story-panel");
 const total=panels.length;
 let sceneIndex=0, targetIndex=0, currentX=0, raf=0, wheelLock=0, pointerStart=null, toastTimer;
-const locationNames=["NEO METROPOLIS / CENTRAL DISTRICT","AERO GRID / UPPER SKYWAY","CITY FORGE / ARCHITECTURE ZONE","NEXUS CONTROL / CENTRAL COMMAND","FUTURE LAB / SCENARIO CHAMBER","AUTONOMOUS CITY / ROBOTIC NETWORK","BEYOND EARTH / ORBITAL FRONTIER","OCEAN FRONTIER / BLUE HABITAT","THE 2070 HORIZON / NEXT CHAPTER"];
+const locationNames=["NEO METROPOLIS / CENTRAL DISTRICT","AERO GRID / UPPER SKYWAY","CITY FORGE / ARCHITECTURE ZONE","NEXA CONTROL / CENTRAL COMMAND","FUTURE LAB / SCENARIO CHAMBER","AUTONOMOUS CITY / ROBOTIC NETWORK","BEYOND EARTH / ORBITAL FRONTIER","OCEAN FRONTIER / BLUE HABITAT","THE 2070 HORIZON / NEXT CHAPTER"];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function showToast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500)}
 function goTo(index){targetIndex=clamp(index,0,total-1);updateActive();if(!raf)raf=requestAnimationFrame(animateTrack)}
