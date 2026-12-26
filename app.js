@@ -70,7 +70,7 @@ function runScenario(){const p=Number($("#populationRange").value),g=Number($("#
 
 let world, camera, renderer, cityGroup, flyingVehicles=[], groundVehicles=[], stars, mood=0, clock;
 function initWorld(){
-  const host=$("#worldCanvas");scene=new THREE.Scene();scene.background=new THREE.Color(0x081722);scene.fog=new THREE.FogExp2(0x081722,.012);
+  const host=$("#worldCanvas");scene=new THREE.Scene();world=scene;scene.background=new THREE.Color(0x081722);scene.fog=new THREE.FogExp2(0x081722,.012);
   camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,800);camera.position.set(0,23,62);camera.lookAt(0,9,0);
   renderer=new THREE.WebGLRenderer({antialias:!isMobile,alpha:false,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.35:1.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
