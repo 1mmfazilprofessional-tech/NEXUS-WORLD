@@ -6,7 +6,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isMobile = matchMedia("(max-width: 640px)").matches;
 const viewport=$("#storyViewport"), track=$("#storyTrack"), panels=$$(".story-panel");
 const total=panels.length;
-let sceneIndex=0, targetIndex=0, currentX=0, raf=0, wheelLock=0, pointerStart=null, toastTimer, orbitDragging=false, orbitPointer=null, orbitTarget=new THREE.Vector3(0,12,0), orbitSpherical=new THREE.Spherical(), orbitLast={x:0,y:0};
+let sceneIndex=0, targetIndex=0, currentX=0, raf=0, wheelLock=0, pointerStart=null, toastTimer, orbitDragging=false, orbitPointer=null, orbitTarget=new THREE.Vector3(0,12,0), orbitSpherical=new THREE.Spherical(), orbitLast={x:0,y:0}, corridorActive=true, orbitalActive=false, emergencyActive=false, flightDensity=64, robotDeployment=72, scenarioState=null;
 const locationNames=["NEXA WORLD / CENTRAL DISTRICT","AERO GRID / UPPER SKYWAY","CITY FORGE / ARCHITECTURE ZONE","NEXA CONTROL / CENTRAL COMMAND","FUTURE LAB / SCENARIO CHAMBER","AUTONOMOUS CITY / ROBOTIC NETWORK","BEYOND EARTH / ORBITAL FRONTIER","OCEAN FRONTIER / BLUE HABITAT","NEXA WORLD / NEXT CHAPTER"];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function showToast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500)}
@@ -42,31 +42,31 @@ viewport.addEventListener("pointermove",e=>{if(!orbitDragging||e.pointerId!==orb
 $$("[data-action]").forEach(b=>b.addEventListener("click",()=>handleAction(b.dataset.action)));
 function handleAction(action){
   if(action==="enter-city"){goTo(1);showToast("AERO GRID CONNECTED · EXPLORE THE CITY")}
-  if(action==="toggle-corridor"){const b=$("#corridorStatus");const closed=b.textContent==="CLOSED";b.textContent=closed?"ACTIVE":"CLOSED";showToast(closed?"CENTRAL CORRIDOR REOPENED":"CENTRAL CORRIDOR CLOSED · ROUTES RE-ROUTED")}
+  if(action==="toggle-corridor"){corridorActive=!corridorActive;const b=$("#corridorStatus");b.textContent=corridorActive?"ACTIVE":"CLOSED";const g=scene?.getObjectByName("aero-environment");if(g?.userData.corridor)g.userData.corridor.visible=corridorActive;showToast(corridorActive?"CENTRAL CORRIDOR REOPENED":"CENTRAL CORRIDOR CLOSED · ROUTES RE-ROUTED")}
   if(action==="construct"){const n=$("#buildingCount");n.textContent=String(Number(n.textContent)+1);addConstructionToWorld();showToast($("#forgeType").textContent+" ADDED TO 3D CITY MODEL")}
-  if(action==="emergency"){showToast("DRILL COMPLETE · RESPONSE NETWORK NOMINAL")}
+  if(action==="emergency"){emergencyActive=!emergencyActive;const c=scene?.getObjectByName("control-environment");if(c?.userData.alertBeacon)c.userData.alertBeacon.visible=emergencyActive;showToast(emergencyActive?"EMERGENCY DRILL ACTIVE · RESPONSE TEAMS DISPATCHED":"DRILL COMPLETE · RESPONSE NETWORK NOMINAL")}
   if(action==="run-simulation")runScenario();
-  if(action==="toggle-orbit"){const s=$("#orbitalState");s.textContent=s.textContent==="STANDBY"?"LINK ACTIVE":"STANDBY";showToast("ORBITAL CONCEPT LINK "+s.textContent)}
-  if(action==="toggle-submersible"){showToast("SUBMERSIBLE "+(submersible?"RETURNED TO HABITAT":"DEPLOYED TO DEPTH"));submersible=!submersible}
+  if(action==="toggle-orbit"){orbitalActive=!orbitalActive;const s=$("#orbitalState");s.textContent=orbitalActive?"LINK ACTIVE":"STANDBY";const o=scene?.getObjectByName("orbital");if(o?.userData.tether)o.userData.tether.visible=orbitalActive;showToast("ORBITAL CONCEPT LINK "+s.textContent)}
+  if(action==="toggle-submersible"){submersible=!submersible;const o=scene?.getObjectByName("ocean");if(o?.userData.submersible)o.userData.submersible.visible=submersible;showToast("SUBMERSIBLE "+(submersible?"DEPLOYED TO DEPTH":"RETURNED TO HABITAT"))}
   if(action==="restart"){goTo(0);showToast("WELCOME BACK TO NEXA WORLD")}
 }
 let submersible=false;
 function bindRange(id,output,fn){const el=$("#"+id);if(!el)return;const update=()=>{const v=Number(el.value);$("#"+output).textContent=fn(v);const pct=(v-Number(el.min))/(Number(el.max)-Number(el.min))*100;el.style.background=`linear-gradient(90deg,var(--cyan) ${pct}%,#34505d ${pct}%)`};el.addEventListener("input",update);update()}
 bindRange("trafficRange","trafficValue",v=>v+"%");
-$("#trafficRange").addEventListener("input",e=>$("#flightCount").textContent=Math.round(35+Number(e.target.value)*1.45));
+$("#trafficRange").addEventListener("input",e=>{flightDensity=Number(e.target.value);$("#flightCount").textContent=Math.round(35+flightDensity*1.45);flyingVehicles.forEach((v,i)=>{v.visible=i<Math.max(1,Math.ceil(flightDensity/100*flyingVehicles.length));v.userData.speedScale=.55+flightDensity/100})});
 bindRange("towerHeight","towerHeightValue",v=>v+" M");
 bindRange("energyRange","energyValue",v=>v+"%");
-$("#energyRange").addEventListener("input",e=>$("#energyMetric").innerHTML=e.target.value+"<small>%</small>");
+$("#energyRange").addEventListener("input",e=>{const v=Number(e.target.value);$("#energyMetric").innerHTML=v+"<small>%</small>";if(world?.userData.energyLight)world.userData.energyLight.intensity=.5+v/100*2.4});
 bindRange("populationRange","populationValue",v=>"+"+v+"%");
-bindRange("greenRange","greenValue",v=>v+"%");
+bindRange("greenRange","greenValue",v=>v+"%");$("#greenRange").addEventListener("input",e=>{const lab=scene?.getObjectByName("lab-environment"),k=lab?.userData.hologram;if(k)k.scale.setScalar(.65+Number(e.target.value)/100*.8)});
 bindRange("mobilityRange","mobilityValue",v=>v+"%");
 bindRange("robotRange","robotValue",v=>v+"%");
-$("#robotRange").addEventListener("input",e=>$("#robotCount").textContent=Math.round(350+Number(e.target.value)*29).toLocaleString("en-US"));
+$("#robotRange").addEventListener("input",e=>{robotDeployment=Number(e.target.value);$("#robotCount").textContent=Math.round(350+robotDeployment*29).toLocaleString("en-US");const auto=scene?.getObjectByName("autonomous-environment"),rovers=auto?.userData.rovers||[];rovers.forEach((r,i)=>r.visible=i<Math.max(1,Math.ceil(robotDeployment/100*rovers.length)))});
 bindRange("depthRange","depthValue",v=>v.toLocaleString("en-US")+" M");
-$("#depthRange").addEventListener("input",e=>$("#depthReadout").textContent=Number(e.target.value).toLocaleString("en-US")+" M");
+$("#depthRange").addEventListener("input",e=>{const v=Number(e.target.value);$("#depthReadout").textContent=v.toLocaleString("en-US")+" M";const o=scene?.getObjectByName("ocean");if(o?.userData.submersible)o.userData.submersible.position.y=-1-v/4000*5});
 let buildType="tower";
 $$("[data-build]").forEach(b=>b.addEventListener("click",()=>{$$("[data-build]").forEach(x=>x.classList.toggle("selected",x===b));buildType=b.dataset.build;$("#forgeType").textContent=({tower:"SKY TOWER",bridge:"SKYBRIDGE",hub:"TRANSIT HUB"})[buildType]}));
-function runScenario(){const p=Number($("#populationRange").value),g=Number($("#greenRange").value),m=Number($("#mobilityRange").value);const load=clamp(Math.round(28+p*.58-m*.25-g*.12),8,95);const resilience=clamp(Math.round(42+g*.38+m*.22-p*.12),12,96);$("#scenarioResults").innerHTML=`<span>PROJECTED MOBILITY LOAD</span><b>${load}%</b><small>INFRASTRUCTURE RESILIENCE · ${resilience}% / Modelled scenario estimate</small>`;showToast("SCENARIO CALCULATED · RESULTS UPDATED")}
+function runScenario(){const p=Number($("#populationRange").value),g=Number($("#greenRange").value),m=Number($("#mobilityRange").value);const load=clamp(Math.round(28+p*.58-m*.25-g*.12),8,95);const resilience=clamp(Math.round(42+g*.38+m*.22-p*.12),12,96);$("#scenarioResults").innerHTML=`<span>PROJECTED MOBILITY LOAD</span><b>${load}%</b><small>INFRASTRUCTURE RESILIENCE · ${resilience}% / Modelled scenario estimate</small>`;scenarioState={load,resilience};const lab=scene?.getObjectByName("lab-environment");if(lab?.userData.hologram){lab.userData.hologram.scale.setScalar(.75+resilience/160);lab.userData.hologram.material.color.setHex(resilience>65?0x7ce8ee:0xe8bd7b)}showToast("SCENARIO CALCULATED · 3D MODEL UPDATED")}
 
 let world, camera, renderer, cityGroup, flyingVehicles=[], groundVehicles=[], stars, mood=0, clock;
 function initWorld(){
@@ -76,7 +76,7 @@ function initWorld(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.35:1.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
   const hemi=new THREE.HemisphereLight(0x9bcbdc,0x101923,2.05);scene.add(hemi);
   const moon=new THREE.DirectionalLight(0xc7e8ff,2.2);moon.position.set(-35,55,24);scene.add(moon);
-  const warm=new THREE.PointLight(0x4cc8d5,90,140);warm.position.set(22,18,-15);scene.add(warm);
+  const warm=new THREE.PointLight(0x4cc8d5,90,140);warm.position.set(22,18,-15);scene.add(warm);world.userData.energyLight=warm;
   const gold=new THREE.PointLight(0xd8a96d,70,110);gold.position.set(-28,12,-10);scene.add(gold);
   cityGroup=new THREE.Group();scene.add(cityGroup);buildCity();buildAerialNetwork();buildStars();buildSpecialWorlds();clock=new THREE.Clock();
   addEventListener("resize",resizeWorld);renderer.setAnimationLoop(renderWorld);
@@ -159,7 +159,7 @@ function buildSpecialWorlds(){
   setInspect(terminal,"AERO GRID / Vertiport One","A multi-level aerial terminal coordinates autonomous passenger craft, charging, boarding and protected approach paths. Flight corridors adapt as traffic density changes.",1,["VERTIPORT","AUTONOMOUS FLIGHT","DYNAMIC ROUTING"]);
   for(let i=0;i<3;i++){const mast=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,18+i*3,8),metal);mast.position.set(17+i*7,9+i*1.5,-17+i*5);aero.add(mast);addBeacon(aero,17+i*7,19+i*1.5,-17+i*5)}
   const routeCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-45,25,-24),new THREE.Vector3(-20,35,-8),new THREE.Vector3(8,31,12),new THREE.Vector3(38,25,25)]);
-  const route=new THREE.Mesh(new THREE.TubeGeometry(routeCurve,90,.12,8,false),glow);aero.add(route);
+  const route=new THREE.Mesh(new THREE.TubeGeometry(routeCurve,90,.12,8,false),glow);aero.add(route);aero.userData.corridor=route;
   const routeCurve2=new THREE.CatmullRomCurve3([new THREE.Vector3(-35,18,32),new THREE.Vector3(-8,28,14),new THREE.Vector3(20,29,-8),new THREE.Vector3(45,20,-28)]);
   aero.add(new THREE.Mesh(new THREE.TubeGeometry(routeCurve2,90,.08,8,false),goldGlow));
 
@@ -170,7 +170,7 @@ function buildSpecialWorlds(){
   const unfinished=new THREE.Mesh(new THREE.BoxGeometry(9,34,9),mat(0x29434e,.5,.55));unfinished.position.y=19;core.add(unfinished);
   for(let y=5;y<36;y+=5){const slab=new THREE.Mesh(new THREE.BoxGeometry(10.5,.38,10.5),metal);slab.position.y=y;core.add(slab)}
   for(let x of [-5,5])for(let z of [-5,5]){const col=new THREE.Mesh(new THREE.BoxGeometry(.28,38,.28),goldGlow);col.position.set(x,19,z);core.add(col)}
-  const crane=new THREE.Group();crane.position.set(1,39,0);core.add(crane);
+  const crane=new THREE.Group();crane.position.set(1,39,0);core.add(crane);forge.userData.core=core;
   const mast=new THREE.Mesh(new THREE.BoxGeometry(.65,28,.65),goldGlow);mast.position.y=0;crane.add(mast);
   const boom=new THREE.Mesh(new THREE.BoxGeometry(29,.55,.65),metal);boom.position.set(12,13,0);crane.add(boom);
   const counter=new THREE.Mesh(new THREE.BoxGeometry(5,2,2),dark);counter.position.set(-5,12,0);crane.add(counter);
@@ -183,7 +183,7 @@ function buildSpecialWorlds(){
   const control=makeGroup("control-environment");
   const command=new THREE.Group();command.position.set(0,0,-9);control.add(command);
   const plinth=new THREE.Mesh(new THREE.CylinderGeometry(12,14,2,48),dark);plinth.position.y=1;command.add(plinth);
-  const monolith=new THREE.Mesh(new THREE.CylinderGeometry(3.2,4.4,28,8),mat(0x1c3d4b,.22,.82,0x287c8a,.8));monolith.position.y=16;command.add(monolith);
+  const monolith=new THREE.Mesh(new THREE.CylinderGeometry(3.2,4.4,28,8),mat(0x1c3d4b,.22,.82,0x287c8a,.8));monolith.position.y=16;command.add(monolith);const alertBeacon=new THREE.Mesh(new THREE.TorusGeometry(5,.24,8,48),new THREE.MeshBasicMaterial({color:0xff554f}));alertBeacon.rotation.x=Math.PI/2;alertBeacon.position.y=30;alertBeacon.visible=false;command.add(alertBeacon);control.userData.alertBeacon=alertBeacon;
   const ring1=new THREE.Mesh(new THREE.TorusGeometry(10,.18,8,90),glow);ring1.position.y=10;ring1.rotation.x=.18;command.add(ring1);
   const ring2=new THREE.Mesh(new THREE.TorusGeometry(14,.1,8,100),goldGlow);ring2.position.y=18;ring2.rotation.x=1.1;command.add(ring2);
   for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.4,4,1.3),metal);const a=i*Math.PI/3;p.position.set(Math.cos(a)*8,4,Math.sin(a)*8);p.lookAt(0,4,0);command.add(p)}
@@ -195,7 +195,7 @@ function buildSpecialWorlds(){
   const labHub=new THREE.Group();labHub.position.set(-2,0,-8);lab.add(labHub);
   const labBase=new THREE.Mesh(new THREE.CylinderGeometry(15,16,1.4,48),dark);labBase.position.y=.7;labHub.add(labBase);
   for(let i=0;i<3;i++){const x=-11+i*11,z=(i%2)*8;const dome=new THREE.Mesh(new THREE.SphereGeometry(5.5,28,18,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x8bdde2,metalness:.12,roughness:.08,transmission:.72,transparent:true,opacity:.28,thickness:.7}));dome.position.set(x,1.4,z);labHub.add(dome);const baseRing=new THREE.Mesh(new THREE.TorusGeometry(5.5,.16,8,48),glow);baseRing.rotation.x=Math.PI/2;baseRing.position.set(x,1.5,z);labHub.add(baseRing);const pod=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.8,4,12),mat(0x345966,.22,.82,0x3b9eaa,.8));pod.position.set(x,3,z);labHub.add(pod)}
-  const holo=new THREE.Mesh(new THREE.TorusKnotGeometry(4,.13,120,12,2,5),new THREE.MeshBasicMaterial({color:0x7ce8ee,wireframe:true,transparent:true,opacity:.85}));holo.position.set(0,13,0);labHub.add(holo);
+  const holo=new THREE.Mesh(new THREE.TorusKnotGeometry(4,.13,120,12,2,5),new THREE.MeshBasicMaterial({color:0x7ce8ee,wireframe:true,transparent:true,opacity:.85}));holo.position.set(0,13,0);labHub.add(holo);lab.userData.hologram=holo;
   setInspect(labHub,"FUTURE LAB / Scenario Chamber","Research habitats test alternative city futures. Change population, green infrastructure and autonomous mobility to model how different design decisions affect mobility load and resilience.",4,["SCENARIO ENGINE","WHAT-IF MODELS","RESILIENCE TESTING"]);
 
   // AUTONOMOUS CITY: robotic assembly line, warehouse and service rovers.
@@ -205,7 +205,7 @@ function buildSpecialWorlds(){
   const roof=new THREE.Mesh(new THREE.BoxGeometry(34,.5,21),metal);roof.position.y=12.2;depot.add(roof);
   for(let i=0;i<5;i++){const door=new THREE.Mesh(new THREE.BoxGeometry(4,7,.18),glow);door.position.set(-12+i*6,4.5,9.62);depot.add(door)}
   for(let i=0;i<3;i++){const arm=new THREE.Group();arm.position.set(-9+i*9,8,0);depot.add(arm);const baseArm=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,1.2,12),metal);baseArm.position.y=.6;arm.add(baseArm);const upright=new THREE.Mesh(new THREE.BoxGeometry(.65,6,.65),goldGlow);upright.position.y=4;arm.add(upright);const upper=new THREE.Mesh(new THREE.BoxGeometry(7,.55,.55),metal);upper.position.set(3,7,0);arm.add(upper);const claw=new THREE.Mesh(new THREE.BoxGeometry(.7,2,.7),glow);claw.position.set(6,6,0);arm.add(claw);arm.userData.base=i}
-  for(let i=0;i<4;i++){const rover=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(3,1.1,2),mat(0x8ba6aa,.25,.78));body.position.y=1.2;rover.add(body);for(let s of [-1,1])for(let z of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,12),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(s*1.25,.6,z*.8);rover.add(wheel)}rover.position.set(-12+i*8,0,13);rover.userData.phase=i;depot.add(rover)}
+  const roverFleet=[];for(let i=0;i<4;i++){const rover=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(3,1.1,2),mat(0x8ba6aa,.25,.78));body.position.y=1.2;rover.add(body);for(let s of [-1,1])for(let z of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,12),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(s*1.25,.6,z*.8);rover.add(wheel)}rover.position.set(-12+i*8,0,13);rover.userData.phase=i;depot.add(rover);roverFleet.push(rover)}auto.userData.rovers=roverFleet;
   setInspect(depot,"AUTONOMOUS CITY / Robotics Depot","Robotic construction arms, autonomous service rovers and logistics bays coordinate maintenance and material movement. Fleet deployment controls change the number of active units in the simulation.",5,["ROBOTIC ASSEMBLY","SERVICE ROVERS","PREDICTIVE MAINTENANCE"]);
 
   // BEYOND EARTH: orbital habitat ring, central station and Earth below.
@@ -216,7 +216,7 @@ function buildSpecialWorlds(){
   const habitatGlow=new THREE.Mesh(new THREE.TorusGeometry(24,.12,8,160),glow);habitatGlow.rotation.x=.68;orbit.add(habitatGlow);
   const station=new THREE.Mesh(new THREE.CylinderGeometry(3,3,8,16),mat(0x9fb9c1,.22,.82,0x4b8c9a,.7));station.rotation.z=Math.PI/2;orbit.add(station);
   for(let i=0;i<12;i++){const a=i*Math.PI/6;const pod=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.2,3.6),mat(0xb6c8c9,.28,.72));pod.position.set(Math.cos(a)*24,Math.sin(a)*24,0);pod.lookAt(0,0,0);orbit.add(pod);addBeacon(orbit,Math.cos(a)*24,Math.sin(a)*24,0,i%3===0?0xe8bd7b:0x72e5ed)}
-  const tether=new THREE.Mesh(new THREE.CylinderGeometry(.08,.16,38,8),glow);tether.position.set(0,8,-12);orbit.add(tether);
+  const tether=new THREE.Mesh(new THREE.CylinderGeometry(.08,.16,38,8),glow);tether.position.set(0,8,-12);tether.visible=false;orbit.add(tether);orbit.userData.tether=tether;
   setInspect(orbit,"BEYOND EARTH / Orbital Habitat","A speculative orbital settlement links rotating habitats, station modules and Earth-facing infrastructure. This concept scene explores how future communities could extend beyond the atmosphere.",6,["ORBITAL HABITAT","EARTH LINK","SPACE INFRASTRUCTURE"]);
 
   // OCEAN FRONTIER: deep-sea habitat, pressure domes, research spine and submersible.
@@ -225,7 +225,7 @@ function buildSpecialWorlds(){
   const domeMat=new THREE.MeshPhysicalMaterial({color:0x6fc7d5,metalness:.12,roughness:.06,transmission:.78,transparent:true,opacity:.34,thickness:1.2,side:THREE.DoubleSide});
   for(let i=0;i<5;i++){const x=-22+(i%3)*22,z=-12+Math.floor(i/3)*22;const domeGroup=new THREE.Group();domeGroup.position.set(x,-4,z);ocean.add(domeGroup);const dome=new THREE.Mesh(new THREE.SphereGeometry(7,32,20,0,Math.PI*2,0,Math.PI/2),domeMat);dome.position.y=1;domeGroup.add(dome);const base=new THREE.Mesh(new THREE.CylinderGeometry(7,7,.8,40),mat(0x456d79,.3,.72));base.position.y=-3;domeGroup.add(base);const inner=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,3,12),mat(0x1a5363,.3,.72,0x247e95,.8));inner.position.y=-1.5;domeGroup.add(inner);const ring=new THREE.Mesh(new THREE.TorusGeometry(7,.15,8,48),glow);ring.rotation.x=Math.PI/2;ring.position.y=-2.6;domeGroup.add(ring);setInspect(domeGroup,"OCEAN FRONTIER / Pressure Habitat","A modular deep-ocean research habitat uses transparent pressure domes, sealed access corridors and marine sensor networks. The depth control changes the habitat's conceptual operating depth.",7,["PRESSURE SHELL","MARINE SENSORS","SUBSEA TRANSIT"])}
   const tunnel=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,44,16,1,true),new THREE.MeshPhysicalMaterial({color:0x6fd5e4,transmission:.65,transparent:true,opacity:.22,roughness:.1,side:THREE.DoubleSide}));tunnel.rotation.z=Math.PI/2;tunnel.position.set(0,-3,0);ocean.add(tunnel);
-  const sub=new THREE.Group();sub.name="submersible";const hull=new THREE.Mesh(new THREE.CapsuleGeometry(1.2,5,6,12),mat(0xb6c6c6,.2,.8,0x2d7483,.6));hull.rotation.z=Math.PI/2;sub.add(hull);const window=new THREE.Mesh(new THREE.SphereGeometry(.9,16,12),new THREE.MeshPhysicalMaterial({color:0x7ce3ed,transmission:.6,transparent:true,opacity:.7}));window.scale.set(1.3,.7,.8);window.position.x=1.6;sub.add(window);sub.position.set(0,-1,17);ocean.add(sub);setInspect(sub,"Deep Explorer / Submersible","A crewed research craft surveys the habitat perimeter, checks structural sensors and maps the surrounding marine environment.",7,["DEEP EXPLORATION","REMOTE SENSING"]);
+  const sub=new THREE.Group();sub.name="submersible";sub.visible=false;const hull=new THREE.Mesh(new THREE.CapsuleGeometry(1.2,5,6,12),mat(0xb6c6c6,.2,.8,0x2d7483,.6));hull.rotation.z=Math.PI/2;sub.add(hull);const window=new THREE.Mesh(new THREE.SphereGeometry(.9,16,12),new THREE.MeshPhysicalMaterial({color:0x7ce3ed,transmission:.6,transparent:true,opacity:.7}));window.scale.set(1.3,.7,.8);window.position.x=1.6;sub.add(window);sub.position.set(0,-1,17);ocean.add(sub);setInspect(sub,"Deep Explorer / Submersible","A crewed research craft surveys the habitat perimeter, checks structural sensors and maps the surrounding marine environment.",7,["DEEP EXPLORATION","REMOTE SENSING"]);
   ocean.userData.submersible=sub;
 }
 function setWorldMood(i){
@@ -270,11 +270,11 @@ function inspectWorld(e){
 function renderWorld(){if(!renderer)return;const t=clock.getElapsedTime();const active=panels[sceneIndex];const sceneShift=[0,.35,-.25,.15,0,-.15,.6,.3,0][sceneIndex];if(cityGroup.visible){cityGroup.rotation.y=Math.sin(t*.08)*.012+sceneShift*.025;cityGroup.position.y=Math.sin(t*.22)*.12}
   flyingVehicles.forEach((v,i)=>{const u=v.userData;const a=t*u.speed+u.phase;v.position.set(Math.cos(a)*u.radius, u.baseY+Math.sin(t*.8+i)*.8, Math.sin(a)*u.radius*.64);v.rotation.y=-a+Math.PI/2;v.rotation.z=Math.sin(a*2)*.035});
   groundVehicles.forEach((v,i)=>{const u=v.userData,a=t*u.speed+u.phase;v.position.x=Math.cos(a)*u.radius;v.position.z=Math.sin(a)*u.radius*.75;v.rotation.y=-a+Math.PI/2});
-  const holo=scene.getObjectByName("lab-environment");if(holo){const k=holo.children[0]?.children.find(o=>o.type==="TorusKnot");if(k){k.rotation.y=t*.22;k.rotation.x=t*.13}}
+  const labEnv=scene.getObjectByName("lab-environment");if(labEnv?.userData.hologram){const k=labEnv.userData.hologram;k.rotation.y=t*.22;k.rotation.x=t*.13}
   const auto=scene.getObjectByName("autonomous-environment");if(auto){const depot=auto.children[0];depot?.children.forEach(o=>{if(o.type==="Group"&&o.userData.base!==undefined){o.rotation.y=Math.sin(t*.65+o.userData.base)*.22}})}
-  const ocean=scene.getObjectByName("ocean");if(ocean?.userData.submersible){const sub=ocean.userData.submersible;sub.position.x=Math.sin(t*.28)*13;sub.position.y=-1+Math.sin(t*.9)*.55;sub.rotation.y=Math.cos(t*.28)*.18}
+  const ocean=scene.getObjectByName("ocean");if(ocean?.userData.submersible&&submersible){const sub=ocean.userData.submersible;sub.position.x=Math.sin(t*.28)*13;sub.position.y=-1+Math.sin(t*.9)*.55;sub.rotation.y=Math.cos(t*.28)*.18}
   const forge=scene.getObjectByName("forge-environment");if(forge){const crane=forge.children[0]?.children.find(o=>o.type==="Group");if(crane)crane.rotation.y=Math.sin(t*.18)*.08}
-  if(stars)stars.rotation.y=t*.002;
+  if(emergencyActive){const c=scene.getObjectByName("control-environment")?.userData.alertBeacon;if(c)c.rotation.z=t*1.8}if(stars)stars.rotation.y=t*.002;
   renderer.render(scene,camera);
 }
 function applyOrbitCamera(){if(!camera)return;camera.position.setFromSpherical(orbitSpherical).add(orbitTarget);camera.lookAt(orbitTarget)}\nfunction resizeWorld(){if(!renderer||!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.35:1.8));currentX=-targetIndex*innerWidth;track.style.transform=`translate3d(${currentX}px,0,0)`}
