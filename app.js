@@ -146,7 +146,7 @@ function buildCity(){
   const ringMat=new THREE.MeshBasicMaterial({color:0x72dbe2,transparent:true,opacity:.42,side:THREE.DoubleSide});for(let i=0;i<8;i++){const ring=new THREE.Mesh(new THREE.RingGeometry(1.7,1.9,48),ringMat);ring.rotation.x=-Math.PI/2;ring.position.set(-50+i*14,.08,0);cityGroup.add(ring)}
 }
 function makeVehicle(color=0xe7f5f5){
-  const g=new THREE.Group();const shell=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.85,4,8),new THREE.MeshStandardMaterial({color,metalness:.8,roughness:.22,emissive:0x152e37,emissiveIntensity:.5}));shell.rotation.z=Math.PI/2;g.add(shell);
+  const g=new THREE.Group();g.userData.inspectTitle="AERO GRID / Autonomous aircraft";g.userData.inspectDescription="An electric vertical-takeoff craft follows dynamically assigned aerial corridors. Its flight path is coordinated with vertiports, airspace sensors and other autonomous vehicles.";g.userData.inspectScene=1;g.userData.inspectSpecs=["ELECTRIC VTOL","AUTONOMOUS PILOT","LIVE ROUTING"];const shell=new THREE.Mesh(new THREE.CapsuleGeometry(.45,.85,4,8),new THREE.MeshStandardMaterial({color,metalness:.8,roughness:.22,emissive:0x152e37,emissiveIntensity:.5}));shell.rotation.z=Math.PI/2;g.add(shell);
   const canopy=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),new THREE.MeshPhysicalMaterial({color:0x78dfe7,metalness:.2,roughness:.08,transmission:.25,transparent:true,opacity:.9,emissive:0x235d66,emissiveIntensity:.8}));canopy.scale.set(1.25,.45,.85);canopy.position.y=.27;g.add(canopy);
   for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.85,.07,.13),mat(0x748f9b,.3,.8));arm.position.set(0,.05,s*.56);g.add(arm);const rotor=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.045,16),new THREE.MeshBasicMaterial({color:0x73dce5,transparent:true,opacity:.65}));rotor.position.set(0,.12,s*.85);g.add(rotor)}
   const light=new THREE.PointLight(0x72e5ed,2,6);light.position.set(0,0,0);g.add(light);return g;
@@ -272,7 +272,7 @@ function closeInspector(){$("#objectInspector").classList.remove("open");$("#obj
 $("#inspectorClose").addEventListener("click",closeInspector);
 $("#inspectorAction").addEventListener("click",()=>{const n=Number($("#inspectorAction").dataset.go);closeInspector();goTo(n)});
 function inspectWorld(e){
-  if(!renderer||!camera||e.target.closest("button,a,input"))return;
+  if(!renderer||!camera||e.target.closest("button,a,input,.object-inspector"))return;
   const rect=renderer.domElement.getBoundingClientRect();
   worldPointer.x=((e.clientX-rect.left)/rect.width)*2-1;
   worldPointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
@@ -280,7 +280,7 @@ function inspectWorld(e){
   const hits=worldRaycaster.intersectObjects(scene.children,true);
   for(const hit of hits){let node=hit.object;while(node&&!node.userData.inspectTitle)node=node.parent;if(node){showInspector(node);return}}
 }
-function renderWorld(){if(!renderer)return;const t=clock.getElapsedTime();const active=panels[sceneIndex];const sceneShift=[0,.35,-.25,.15,0,-.15,.6,.3,0][sceneIndex];if(cityGroup.visible){cityGroup.rotation.y=Math.sin(t*.08)*.012+sceneShift*.025;cityGroup.position.y=Math.sin(t*.22)*.12}
+function renderWorld(){if(!renderer)return;const t=clock.getElapsedTime();const sceneShift=[0,.35,-.25,.15,0,-.15,.6,.3,0][sceneIndex];if(cityGroup.visible){cityGroup.rotation.y=Math.sin(t*.08)*.012+sceneShift*.025;cityGroup.position.y=Math.sin(t*.22)*.12}
   flyingVehicles.forEach((v,i)=>{const u=v.userData;const a=t*u.speed*(u.speedScale||1)+u.phase;v.position.set(Math.cos(a)*u.radius, u.baseY+Math.sin(t*.8+i)*.8, Math.sin(a)*u.radius*.64);v.rotation.y=-a+Math.PI/2;v.rotation.z=Math.sin(a*2)*.035});
   groundVehicles.forEach((v,i)=>{const u=v.userData,a=t*u.speed+u.phase;v.position.x=Math.cos(a)*u.radius;v.position.z=Math.sin(a)*u.radius*.75;v.rotation.y=-a+Math.PI/2});
   const labEnv=scene.getObjectByName("lab-environment");if(labEnv?.userData.hologram){const k=labEnv.userData.hologram;k.rotation.y=t*.22;k.rotation.x=t*.13}
