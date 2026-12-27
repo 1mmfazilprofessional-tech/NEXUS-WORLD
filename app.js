@@ -178,7 +178,7 @@ function buildSpecialWorlds(){
   const forge=makeGroup("forge-environment");
   const core=new THREE.Group();core.position.set(16,0,-7);forge.add(core);
   const foundation=new THREE.Mesh(new THREE.CylinderGeometry(8,9,2,12),dark);foundation.position.y=1;core.add(foundation);
-  const unfinished=new THREE.Mesh(new THREE.BoxGeometry(9,34,9),mat(0x29434e,.5,.55));unfinished.position.y=19;core.add(unfinished);forge.userData.previewTower=unfinished;
+  const unfinished=new THREE.Mesh(new THREE.BoxGeometry(9,34,9),mat(0x29434e,.5,.55));unfinished.position.y=19;core.add(unfinished);forge.userData.previewTower=unfinished;forge.userData.previewTower=unfinished;
   for(let y=5;y<36;y+=5){const slab=new THREE.Mesh(new THREE.BoxGeometry(10.5,.38,10.5),metal);slab.position.y=y;core.add(slab)}
   for(let x of [-5,5])for(let z of [-5,5]){const col=new THREE.Mesh(new THREE.BoxGeometry(.28,38,.28),goldGlow);col.position.set(x,19,z);core.add(col)}
   const crane=new THREE.Group();crane.position.set(1,39,0);core.add(crane);forge.userData.core=core;
