@@ -62,8 +62,8 @@ bindRange("towerHeight","towerHeightValue",v=>v+" M");$("#towerHeight").addEvent
 bindRange("energyRange","energyValue",v=>v+"%");
 $("#energyRange").addEventListener("input",e=>{const v=Number(e.target.value);$("#energyMetric").innerHTML=v+"<small>%</small>";if(world?.userData.energyLight)world.userData.energyLight.intensity=.5+v/100*2.4});
 bindRange("populationRange","populationValue",v=>"+"+v+"%");
-bindRange("greenRange","greenValue",v=>v+"%");$("#greenRange").addEventListener("input",e=>{const lab=scene?.getObjectByName("lab-environment"),k=lab?.userData.hologram;if(k)k.scale.setScalar(.65+Number(e.target.value)/100*.8)});
-bindRange("mobilityRange","mobilityValue",v=>v+"%");
+bindRange("greenRange","greenValue",v=>v+"%");$("#greenRange").addEventListener("input",e=>{const assets=cityGroup?.userData.greenAssets||[],factor=.28+Number(e.target.value)/100*1.05;assets.forEach((tree,i)=>{tree.scale.setScalar(factor);tree.visible=Number(e.target.value)>4})});
+bindRange("mobilityRange","mobilityValue",v=>v+"%");$("#mobilityRange").addEventListener("input",e=>{const v=Number(e.target.value);flyingVehicles.forEach((craft,i)=>{craft.userData.speedScale=.45+v/100*1.4;craft.visible=v>3&&i<Math.max(1,Math.ceil(v/100*flyingVehicles.length))})});
 bindRange("robotRange","robotValue",v=>v+"%");
 $("#robotRange").addEventListener("input",e=>{robotDeployment=Number(e.target.value);$("#robotCount").textContent=Math.round(350+robotDeployment*29).toLocaleString("en-US");const auto=scene?.getObjectByName("autonomous-environment"),rovers=auto?.userData.rovers||[];rovers.forEach((r,i)=>r.visible=i<Math.max(1,Math.ceil(robotDeployment/100*rovers.length)))});
 bindRange("depthRange","depthValue",v=>v.toLocaleString("en-US")+" M");
@@ -84,7 +84,7 @@ function initWorld(){
   const sky=new THREE.Mesh(new THREE.SphereGeometry(380,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:"varying vec3 vWorld; void main(){vec4 p=modelMatrix*vec4(position,1.0);vWorld=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",fragmentShader:"varying vec3 vWorld; void main(){float h=normalize(vWorld).y;vec3 low=vec3(0.025,0.085,0.12);vec3 mid=vec3(0.055,0.18,0.24);vec3 high=vec3(0.012,0.035,0.07);float a=smoothstep(-0.18,0.38,h);float b=smoothstep(0.22,0.9,h);vec3 col=mix(low,mid,a);col=mix(col,high,b);float glow=exp(-pow((h-0.08)*9.0,2.0));col+=vec3(0.12,0.22,0.23)*glow*0.35;gl_FragColor=vec4(col,1.0);}"}));sky.renderOrder=-100;scene.add(sky);
   const sun=new THREE.Mesh(new THREE.SphereGeometry(10,32,20),new THREE.MeshBasicMaterial({color:0x9ddfe2}));sun.position.set(-48,48,-145);scene.add(sun);const sunHalo=new THREE.Mesh(new THREE.SphereGeometry(16,32,20),new THREE.MeshBasicMaterial({color:0x4e9fae,transparent:true,opacity:.16,side:THREE.BackSide,depthWrite:false}));sunHalo.position.copy(sun.position);scene.add(sunHalo);
   const gold=new THREE.PointLight(0xd8a96d,70,110);gold.position.set(-28,12,-10);scene.add(gold);
-  cityGroup=new THREE.Group();scene.add(cityGroup);buildCity();buildAerialNetwork();buildStars();buildSpecialWorlds();clock=new THREE.Clock();
+  cityGroup=new THREE.Group();cityGroup.userData.greenAssets=[];scene.add(cityGroup);buildCity();buildAerialNetwork();buildStars();buildSpecialWorlds();clock=new THREE.Clock();
   addEventListener("resize",resizeWorld);renderer.setAnimationLoop(renderWorld);
 }
 let scene;
@@ -143,7 +143,7 @@ function buildCity(){
   // bridge between towers
   const bridge=new THREE.Mesh(new THREE.BoxGeometry(34,.7,3),mat(0x34515c,.28,.78,0x2a8792,.35));bridge.position.set(0,28,3);cityGroup.add(bridge);
   // park / green rooftop canopy
-  for(let i=0;i<22;i++){const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,2,6),mat(0x5e5545));trunk.position.y=1;tree.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,1),mat(0x286e62,.9,.05,0x103d32,.4));crown.position.y=2.3;tree.add(crown);tree.position.set(-45+(i%8)*12,0,35+Math.floor(i/8)*6);cityGroup.add(tree)}
+  for(let i=0;i<22;i++){const tree=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,2,6),mat(0x5e5545));trunk.position.y=1;tree.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,1),mat(0x286e62,.9,.05,0x103d32,.4));crown.position.y=2.3;tree.add(crown);tree.position.set(-45+(i%8)*12,0,35+Math.floor(i/8)*6);cityGroup.add(tree);cityGroup.userData.greenAssets.push(tree)}
   // ground route markers
   const ringMat=new THREE.MeshBasicMaterial({color:0x72dbe2,transparent:true,opacity:.42,side:THREE.DoubleSide});for(let i=0;i<8;i++){const ring=new THREE.Mesh(new THREE.RingGeometry(1.7,1.9,48),ringMat);ring.rotation.x=-Math.PI/2;ring.position.set(-50+i*14,.08,0);cityGroup.add(ring)}
 }
