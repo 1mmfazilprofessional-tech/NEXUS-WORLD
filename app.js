@@ -6,8 +6,8 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isMobile = matchMedia("(max-width: 640px)").matches;
 const viewport=$("#storyViewport"), track=$("#storyTrack"), panels=$$(".story-panel");
 const total=panels.length;
-let sceneIndex=0, targetIndex=0, currentX=0, raf=0, wheelLock=0, pointerStart=null, toastTimer;
-const locationNames=["NEO METROPOLIS / CENTRAL DISTRICT","AERO GRID / UPPER SKYWAY","CITY FORGE / ARCHITECTURE ZONE","NEXA CONTROL / CENTRAL COMMAND","FUTURE LAB / SCENARIO CHAMBER","AUTONOMOUS CITY / ROBOTIC NETWORK","BEYOND EARTH / ORBITAL FRONTIER","OCEAN FRONTIER / BLUE HABITAT","THE 2070 HORIZON / NEXT CHAPTER"];
+let sceneIndex=0, targetIndex=0, currentX=0, raf=0, wheelLock=0, pointerStart=null, toastTimer, orbitDragging=false, orbitPointer=null, orbitTarget=new THREE.Vector3(0,12,0), orbitSpherical=new THREE.Spherical(), orbitLast={x:0,y:0};
+const locationNames=["NEXA WORLD / CENTRAL DISTRICT","AERO GRID / UPPER SKYWAY","CITY FORGE / ARCHITECTURE ZONE","NEXA CONTROL / CENTRAL COMMAND","FUTURE LAB / SCENARIO CHAMBER","AUTONOMOUS CITY / ROBOTIC NETWORK","BEYOND EARTH / ORBITAL FRONTIER","OCEAN FRONTIER / BLUE HABITAT","NEXA WORLD / NEXT CHAPTER"];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function showToast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2500)}
 function goTo(index){targetIndex=clamp(index,0,total-1);updateActive();if(!raf)raf=requestAnimationFrame(animateTrack)}
@@ -36,14 +36,14 @@ $("#overviewButton").addEventListener("click",openOverview);$("#closeOverview").
 function openOverview(){$("#overviewPanel").classList.add("open");$("#overviewPanel").setAttribute("aria-hidden","false")}
 function closeOverview(){$("#overviewPanel").classList.remove("open");$("#overviewPanel").setAttribute("aria-hidden","true")}
 addEventListener("keydown",e=>{if($("#overviewPanel").classList.contains("open")){if(e.key==="Escape")closeOverview();return}if(["ArrowRight","PageDown"].includes(e.key)){e.preventDefault();next()}if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prev()}if(e.key==="Home")goTo(0);if(e.key==="End")goTo(8)});
-viewport.addEventListener("wheel",e=>{if($("#overviewPanel").classList.contains("open"))return;const now=performance.now();if(now-wheelLock<620)return;const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(delta)<12)return;wheelLock=now;if(delta>0)next();else prev()},{passive:true});
-viewport.addEventListener("pointerdown",e=>{pointerStart={x:e.clientX,y:e.clientY,time:performance.now()};viewport.setPointerCapture?.(e.pointerId)});
-viewport.addEventListener("pointerup",e=>{if(!pointerStart)return;const dx=e.clientX-pointerStart.x,dy=e.clientY-pointerStart.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2){dx<0?next():prev()}else if(Math.abs(dy)>70&&Math.abs(dy)>Math.abs(dx)*1.2){dy<0?next():prev()}pointerStart=null});
+viewport.addEventListener("wheel",e=>{if(orbitDragging){e.preventDefault();orbitSpherical.radius=clamp(orbitSpherical.radius*Math.exp(e.deltaY*.001),18,150);applyOrbitCamera();return}if($("#overviewPanel").classList.contains("open"))return;const now=performance.now();if(now-wheelLock<620)return;const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(delta)<12)return;wheelLock=now;if(delta>0)next();else prev()},{passive:false});
+viewport.addEventListener("contextmenu",e=>e.preventDefault());\nviewport.addEventListener("pointerdown",e=>{if(e.button===2&&camera){e.preventDefault();orbitDragging=true;orbitPointer=e.pointerId;orbitLast={x:e.clientX,y:e.clientY};const offset=camera.position.clone().sub(orbitTarget);orbitSpherical.setFromVector3(offset);viewport.setPointerCapture?.(e.pointerId);viewport.classList.add("is-orbiting");return}pointerStart={x:e.clientX,y:e.clientY,time:performance.now()};viewport.setPointerCapture?.(e.pointerId)});
+viewport.addEventListener("pointermove",e=>{if(!orbitDragging||e.pointerId!==orbitPointer)return;const dx=e.clientX-orbitLast.x,dy=e.clientY-orbitLast.y;orbitLast={x:e.clientX,y:e.clientY};orbitSpherical.theta-=dx*.005;orbitSpherical.phi=clamp(orbitSpherical.phi+dy*.005,.18,Math.PI-.18);applyOrbitCamera()});\nfunction endOrbit(e){if(!orbitDragging||e.pointerId!==orbitPointer)return;orbitDragging=false;orbitPointer=null;viewport.classList.remove("is-orbiting")}\nviewport.addEventListener("pointerup",e=>{if(orbitDragging){endOrbit(e);return}if(!pointerStart)return;const dx=e.clientX-pointerStart.x,dy=e.clientY-pointerStart.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2){dx<0?next():prev()}else if(Math.abs(dy)>70&&Math.abs(dy)>Math.abs(dx)*1.2){dy<0?next():prev()}pointerStart=null});\nviewport.addEventListener("pointercancel",endOrbit);
 $$("[data-action]").forEach(b=>b.addEventListener("click",()=>handleAction(b.dataset.action)));
 function handleAction(action){
   if(action==="enter-city"){goTo(1);showToast("AERO GRID CONNECTED · EXPLORE THE CITY")}
   if(action==="toggle-corridor"){const b=$("#corridorStatus");const closed=b.textContent==="CLOSED";b.textContent=closed?"ACTIVE":"CLOSED";showToast(closed?"CENTRAL CORRIDOR REOPENED":"CENTRAL CORRIDOR CLOSED · ROUTES RE-ROUTED")}
-  if(action==="construct"){const n=$("#buildingCount");n.textContent=String(Number(n.textContent)+1);showToast($("#forgeType").textContent+" ADDED TO CITY MODEL")}
+  if(action==="construct"){const n=$("#buildingCount");n.textContent=String(Number(n.textContent)+1);addConstructionToWorld();showToast($("#forgeType").textContent+" ADDED TO 3D CITY MODEL")}
   if(action==="emergency"){showToast("DRILL COMPLETE · RESPONSE NETWORK NOMINAL")}
   if(action==="run-simulation")runScenario();
   if(action==="toggle-orbit"){const s=$("#orbitalState");s.textContent=s.textContent==="STANDBY"?"LINK ACTIVE":"STANDBY";showToast("ORBITAL CONCEPT LINK "+s.textContent)}
@@ -89,12 +89,32 @@ function building(x,z,w,h,d,seed){
   const group=new THREE.Group();group.position.set(x,0,z);
   const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),facadeMats[seed%facadeMats.length]);body.position.y=h/2;group.add(body);
   const top=new THREE.Mesh(new THREE.BoxGeometry(w*.92,.22,d*.92),mat(0x526c78,.3,.8));top.position.y=h+.1;group.add(top);
-  if(seed%4===0){const spire=new THREE.Mesh(new THREE.CylinderGeometry(.04,.18,h*.24,5),mat(0x668c99,.3,.8,0x315b69,.5));spire.position.y=h+h*.12;group.add(spire)}
+  if(seed%4===0){const spire=new THREE.Mesh(new THREE.CylinderGeometry(.04,.18,h*.24,5),mat(0x668c99,.3,.8,0x315b69,.5));spire.position.y=h+h*.12;group.add(spire)}\n  if(seed%5===0){const crown=new THREE.Mesh(new THREE.BoxGeometry(w*.72,Math.max(.8,h*.055),d*.72),mat(0x365a68,.28,.82,0x1b6975,.5));crown.position.y=h*.84;group.add(crown);const beacon=new THREE.Mesh(new THREE.SphereGeometry(.18,8,8),new THREE.MeshBasicMaterial({color:0xffd69a}));beacon.position.y=h+1.1;group.add(beacon)}\n  if(seed%3===1){for(const side of [-1,1]){const rib=new THREE.Mesh(new THREE.BoxGeometry(.09,h*.92,.09),mat(0x5e8791,.25,.72,0x1d7b86,.45));rib.position.set(side*(w/2-.16),h*.5,d/2+.055);group.add(rib)}}
   const rows=Math.min(18,Math.floor(h/2.1)),cols=Math.max(2,Math.floor(w/.85));
   const geo=new THREE.BoxGeometry(.36,.065,.035),positions=[];
   for(let r=1;r<rows;r++)for(let c=0;c<cols;c++){if(((r*7+c*11+seed*3)%9)<5)continue;const m=(r+c+seed)%7===0?goldWindow:windowMat;const win=new THREE.Mesh(geo,m);win.position.set(-w/2+.48+c*(w-.9)/Math.max(1,cols-1),r*(h/rows),d/2+.022);group.add(win)}
   if(seed%3===0){const strip=new THREE.Mesh(new THREE.BoxGeometry(.055,h*.8,.05),mat(0x74e2e8,.2,.4,0x3bbecb,1.5));strip.position.set(w/2-.13,h*.5,d/2+.04);group.add(strip)}
   cityGroup.add(group);return group;
+}
+function addConstructionToWorld(){
+  if(!cityGroup)return;
+  const x=-66+Math.random()*132,z=-42+Math.random()*84;
+  if(buildType==="tower"){
+    const h=Number($("#towerHeight").value)/10;
+    const b=building(x,z,6+Math.random()*3,h,6+Math.random()*3,Math.floor(Math.random()*90)+50);
+    b.scale.setScalar(1);
+    const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.08,.18,3,8),new THREE.MeshBasicMaterial({color:0x75e7ee}));
+    beacon.position.set(0,h+1.6,0);b.add(beacon);
+  }else if(buildType==="bridge"){
+    const bridge=new THREE.Mesh(new THREE.BoxGeometry(24,.65,3),mat(0x557984,.24,.82,0x42c4cf,.8));
+    bridge.position.set(x,18+Math.random()*12,z);cityGroup.add(bridge);
+    for(let k=-1;k<=1;k++){const support=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,bridge.position.y,8),mat(0x526d78,.3,.8));support.position.set(x+k*9,bridge.position.y/2,z);cityGroup.add(support)}
+  }else{
+    const hub=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(5,6,1.5,12),mat(0x526c78,.3,.75));base.position.y=1;hub.add(base);
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(2,2.8,8,10),mat(0x1a3b48,.25,.8,0x2b9eaa,.9));core.position.y=5.5;hub.add(core);
+    const roof=new THREE.Mesh(new THREE.TorusGeometry(4.2,.18,8,48),new THREE.MeshBasicMaterial({color:0x70e2e8}));roof.rotation.x=Math.PI/2;roof.position.y=9.5;hub.add(roof);
+    hub.position.set(x,0,z);cityGroup.add(hub);
+  }
 }
 function buildCity(){
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(250,190),mat(0x0a1821,.92,.18));ground.rotation.x=-Math.PI/2;ground.position.y=-.15;cityGroup.add(ground);
@@ -130,14 +150,14 @@ function buildSpecialWorlds(){
   const ocean=new THREE.Group();ocean.name="ocean";const domeMat=new THREE.MeshPhysicalMaterial({color:0x6fc7d5,metalness:.15,roughness:.08,transmission:.65,transparent:true,opacity:.38,thickness:1});
   for(let i=0;i<4;i++){const x=35+(i%2)*15,z=35+Math.floor(i/2)*15;const dome=new THREE.Mesh(new THREE.SphereGeometry(6,24,16,0,Math.PI*2,0,Math.PI/2),domeMat);dome.position.set(x,-1,z);ocean.add(dome);const base=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.8,32),mat(0x456d79,.3,.7));base.position.set(x,-.8,z);ocean.add(base);const glow=new THREE.PointLight(0x2ca9c4,8,18);glow.position.set(x,2,z);ocean.add(glow)}ocean.position.set(0,-5,0);scene.add(ocean);
 }
-function setWorldMood(i){mood=i;const moods=[0x081722,0x0a1c2a,0x15202b,0x091724,0x101c2a,0x0b2028,0x080f21,0x062333,0x101d2b];const colors=[0x081722,0x0a1c2a,0x15202b,0x091724,0x101c2a,0x0b2028,0x080f21,0x062333,0x101d2b];scene.background.setHex(colors[i]);scene.fog.color.setHex(colors[i]);cityGroup.visible=i<6||i===8;stars.visible=i===6||i===8;scene.getObjectByName("orbital").visible=i===6;scene.getObjectByName("ocean").visible=i===7;camera.position.x=[0,8,-8,0,5,-5,4,2,0][i];camera.position.y=[23,27,22,25,22,23,36,16,25][i];camera.position.z=[62,57,62,58,60,60,82,64,68][i];camera.lookAt(i===6?new THREE.Vector3(30,34,-35):i===7?new THREE.Vector3(25,0,30):new THREE.Vector3(0,12,0));}
+function setWorldMood(i){mood=i;const moods=[0x081722,0x0a1c2a,0x15202b,0x091724,0x101c2a,0x0b2028,0x080f21,0x062333,0x101d2b];const colors=[0x081722,0x0a1c2a,0x15202b,0x091724,0x101c2a,0x0b2028,0x080f21,0x062333,0x101d2b];scene.background.setHex(colors[i]);scene.fog.color.setHex(colors[i]);cityGroup.visible=i<6||i===8;stars.visible=i===6||i===8;scene.getObjectByName("orbital").visible=i===6;scene.getObjectByName("ocean").visible=i===7;camera.position.x=[0,8,-8,0,5,-5,4,2,0][i];camera.position.y=[23,27,22,25,22,23,36,16,25][i];camera.position.z=[62,57,62,58,60,60,82,64,68][i];orbitTarget.copy(i===6?new THREE.Vector3(30,34,-35):i===7?new THREE.Vector3(25,0,30):new THREE.Vector3(0,12,0));camera.lookAt(orbitTarget);const offset=camera.position.clone().sub(orbitTarget);orbitSpherical.setFromVector3(offset);}
 function renderWorld(){if(!renderer)return;const t=clock.getElapsedTime();const active=panels[sceneIndex];const sceneShift=[0,.35,-.25,.15,0,-.15,.6,.3,0][sceneIndex];if(cityGroup.visible){cityGroup.rotation.y=Math.sin(t*.08)*.012+sceneShift*.025;cityGroup.position.y=Math.sin(t*.22)*.12}
   flyingVehicles.forEach((v,i)=>{const u=v.userData;const a=t*u.speed+u.phase;v.position.set(Math.cos(a)*u.radius, u.baseY+Math.sin(t*.8+i)*.8, Math.sin(a)*u.radius*.64);v.rotation.y=-a+Math.PI/2;v.rotation.z=Math.sin(a*2)*.035});
   groundVehicles.forEach((v,i)=>{const u=v.userData,a=t*u.speed+u.phase;v.position.x=Math.cos(a)*u.radius;v.position.z=Math.sin(a)*u.radius*.75;v.rotation.y=-a+Math.PI/2});
   if(stars)stars.rotation.y=t*.002;
   renderer.render(scene,camera);
 }
-function resizeWorld(){if(!renderer||!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.35:1.8));currentX=-targetIndex*innerWidth;track.style.transform=`translate3d(${currentX}px,0,0)`}
+function applyOrbitCamera(){if(!camera)return;camera.position.setFromSpherical(orbitSpherical).add(orbitTarget);camera.lookAt(orbitTarget)}\nfunction resizeWorld(){if(!renderer||!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.35:1.8));currentX=-targetIndex*innerWidth;track.style.transform=`translate3d(${currentX}px,0,0)`}
 $("#soundToggle").addEventListener("click",()=>{const b=$("#soundToggle .sound-bars");b.classList.toggle("off");showToast(b.classList.contains("off")?"INTERFACE SOUND OFF":"INTERFACE SOUND ON")});
 try{initWorld()}catch(err){console.error("3D initialization failed:",err);$("#worldCanvas").classList.add("fallback");showToast("3D MODE UNAVAILABLE · SHOWING CINEMATIC FALLBACK")}
 updateActive();
