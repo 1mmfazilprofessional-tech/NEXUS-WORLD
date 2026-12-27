@@ -58,7 +58,7 @@ let submersible=false;
 function bindRange(id,output,fn){const el=$("#"+id);if(!el)return;const update=()=>{const v=Number(el.value);$("#"+output).textContent=fn(v);const pct=(v-Number(el.min))/(Number(el.max)-Number(el.min))*100;el.style.background=`linear-gradient(90deg,var(--cyan) ${pct}%,#34505d ${pct}%)`};el.addEventListener("input",update);update()}
 bindRange("trafficRange","trafficValue",v=>v+"%");
 $("#trafficRange").addEventListener("input",e=>{flightDensity=Number(e.target.value);$("#flightCount").textContent=Math.round(35+flightDensity*1.45);flyingVehicles.forEach((v,i)=>{v.visible=i<Math.max(1,Math.ceil(flightDensity/100*flyingVehicles.length));v.userData.speedScale=.55+flightDensity/100})});
-bindRange("towerHeight","towerHeightValue",v=>v+" M");$("#towerHeight").addEventListener("input",e=>{const forge=scene?.getObjectByName("forge-environment"),tower=forge?.userData.previewTower;if(tower){const h=Number(e.target.value)/10;tower.scale.y=h/34;tower.position.y=h/2+1}});
+bindRange("towerHeight","towerHeightValue",v=>v+" M");$("#towerHeight").addEventListener("input",e=>{const forge=scene?.getObjectByName("forge-environment"),core=forge?.userData.core;if(core)core.scale.y=Number(e.target.value)/420});
 bindRange("energyRange","energyValue",v=>v+"%");
 $("#energyRange").addEventListener("input",e=>{const v=Number(e.target.value);$("#energyMetric").innerHTML=v+"<small>%</small>";if(world?.userData.energyLight)world.userData.energyLight.intensity=.5+v/100*2.4});
 bindRange("populationRange","populationValue",v=>"+"+v+"%");
@@ -180,7 +180,7 @@ function buildSpecialWorlds(){
   const forge=makeGroup("forge-environment");
   const core=new THREE.Group();core.position.set(16,0,-7);forge.add(core);
   const foundation=new THREE.Mesh(new THREE.CylinderGeometry(8,9,2,12),dark);foundation.position.y=1;core.add(foundation);
-  const unfinished=new THREE.Mesh(new THREE.BoxGeometry(9,34,9),mat(0x29434e,.5,.55));unfinished.position.y=19;core.add(unfinished);forge.userData.previewTower=unfinished;forge.userData.previewTower=unfinished;
+  const unfinished=new THREE.Mesh(new THREE.BoxGeometry(9,34,9),mat(0x29434e,.5,.55));unfinished.position.y=19;core.add(unfinished);forge.userData.previewTower=unfinished;
   for(let y=5;y<36;y+=5){const slab=new THREE.Mesh(new THREE.BoxGeometry(10.5,.38,10.5),metal);slab.position.y=y;core.add(slab)}
   for(let x of [-5,5])for(let z of [-5,5]){const col=new THREE.Mesh(new THREE.BoxGeometry(.28,38,.28),goldGlow);col.position.set(x,19,z);core.add(col)}
   const crane=new THREE.Group();crane.position.set(1,39,0);core.add(crane);forge.userData.core=core;
