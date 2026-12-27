@@ -103,3 +103,7 @@
 
 /* Keep scene actions and sliders reachable while preserving canvas orbit input. */
 .story-panel button,.story-panel input,.story-panel a,.story-panel [role="button"]{pointer-events:auto}
+
+/* Interactive scene layer: allow scene controls to receive pointer input. */
+.story-track{pointer-events:auto}
+.story-panel button,.story-panel input,.story-panel a{pointer-events:auto}
