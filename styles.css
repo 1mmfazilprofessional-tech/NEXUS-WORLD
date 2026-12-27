@@ -81,7 +81,7 @@
 /* NEXA WORLD interactive 3D camera controls */
 .story-viewport{cursor:grab;touch-action:pan-y}
 .story-viewport.is-orbiting{cursor:grabbing;user-select:none}
-.story-viewport.is-orbiting .story-track{pointer-events:none}
+.story-viewport.is-orbiting .story-track{pointer-events:auto}
 .mouse-hint{color:#8fdde4;font-size:9px;letter-spacing:.12em;white-space:nowrap}
 @media(max-width:760px){.mouse-hint{display:none}}
 
@@ -100,3 +100,6 @@
 .interaction-hint.hidden{opacity:0}
 .world-canvas canvas{display:block;touch-action:pan-y}
 @media(max-width:760px){.object-inspector{right:5%;top:auto;bottom:72px;width:90%;max-width:none;padding:17px 18px 15px;transform:translateY(18px)}.object-inspector.open{transform:translateY(0)}.object-inspector h3{font-size:22px}.object-inspector p{font-size:11px;margin-bottom:12px}.inspector-specs{margin-bottom:12px}.interaction-hint{bottom:62px;font-size:7px;max-width:90%;overflow:hidden;text-overflow:ellipsis}}
+
+/* Keep scene actions and sliders reachable while preserving canvas orbit input. */
+.story-panel button,.story-panel input,.story-panel a,.story-panel [role="button"]{pointer-events:auto}
