@@ -76,3 +76,11 @@
  .story-panel .section-copy h2,.story-panel .horizon-copy h2{font-size:clamp(36px,10vw,58px)!important;letter-spacing:-2px!important}
  .story-panel .scene-meta{left:7%!important;right:7%!important}
 }
+
+
+/* NEXA WORLD interactive 3D camera controls */
+.story-viewport{cursor:grab;touch-action:pan-y}
+.story-viewport.is-orbiting{cursor:grabbing;user-select:none}
+.story-viewport.is-orbiting .story-track{pointer-events:none}
+.mouse-hint{color:#8fdde4;font-size:9px;letter-spacing:.12em;white-space:nowrap}
+@media(max-width:760px){.mouse-hint{display:none}}
