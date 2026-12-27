@@ -9,3 +9,70 @@
 .story-panel:not(.is-active) .control-card{opacity:1}
 .story-panel .section-copy,
 .story-panel .control-card{visibility:visible}
+
+
+/* NEXA WORLD: guaranteed readable scene content */
+.story-viewport{z-index:10!important;background:transparent!important}
+.story-track,.story-panel{isolation:isolate}
+.story-panel .hero-copy,
+.story-panel .section-copy,
+.story-panel .horizon-copy,
+.story-panel .world-card,
+.story-panel .control-card,
+.story-panel .ops-card,
+.story-panel .scene-meta,
+.story-panel .hero-coordinate,
+.story-panel .hero-bottom,
+.story-panel .scene-caption,
+.story-panel .scene-index{
+  opacity:1!important;
+  visibility:visible!important;
+}
+.story-panel:not(.is-active) .hero-copy,
+.story-panel:not(.is-active) .section-copy,
+.story-panel:not(.is-active) .horizon-copy,
+.story-panel:not(.is-active) .world-card,
+.story-panel:not(.is-active) .control-card,
+.story-panel:not(.is-active) .ops-card{opacity:1!important}
+.story-panel .hero-copy,
+.story-panel .section-copy,
+.story-panel .horizon-copy{
+  z-index:12!important;
+  color:#f3f8fa!important;
+  text-shadow:0 2px 22px rgba(0,0,0,.55);
+}
+.story-panel .hero-copy h1,
+.story-panel .section-copy h2,
+.story-panel .horizon-copy h2{color:#f5f9fb!important}
+.story-panel .hero-description,
+.story-panel .section-copy>p,
+.story-panel .horizon-copy>p{color:#d0dce1!important}
+.story-panel .world-card,
+.story-panel .control-card,
+.story-panel .ops-card{z-index:13!important}
+.story-panel .panel-wash{
+  z-index:1;
+  opacity:1;
+  background:linear-gradient(90deg,rgba(3,9,15,.88) 0%,rgba(3,9,15,.68) 40%,rgba(3,9,15,.08) 78%);
+}
+.story-panel:after{z-index:2}
+.story-panel .scene-meta,
+.story-panel .hero-coordinate,
+.story-panel .hero-bottom,
+.story-panel .scene-index,
+.story-panel .scene-caption{z-index:14!important}
+@media(max-width:760px){
+ .story-panel{padding:112px 7% 120px!important}
+ .story-panel .hero-copy,.story-panel .section-copy,.story-panel .horizon-copy{
+   width:min(88vw,560px)!important;margin-left:0!important;
+   padding:18px 16px!important;
+   background:linear-gradient(90deg,rgba(4,12,19,.82),rgba(4,12,19,.42),transparent);
+ }
+ .story-panel .world-card,.story-panel .control-card,.story-panel .ops-card{
+   right:6%!important;bottom:80px!important;top:auto!important;width:min(88vw,330px)!important;
+   transform:none!important;
+ }
+ .story-panel .hero-copy h1{font-size:clamp(42px,12vw,68px)!important;letter-spacing:-2.5px!important}
+ .story-panel .section-copy h2,.story-panel .horizon-copy h2{font-size:clamp(36px,10vw,58px)!important;letter-spacing:-2px!important}
+ .story-panel .scene-meta{left:7%!important;right:7%!important}
+}
