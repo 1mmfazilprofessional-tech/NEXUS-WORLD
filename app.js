@@ -81,6 +81,8 @@ function initWorld(){
   const hemi=new THREE.HemisphereLight(0x9bcbdc,0x101923,2.05);scene.add(hemi);
   const moon=new THREE.DirectionalLight(0xc7e8ff,2.2);moon.position.set(-35,55,24);scene.add(moon);
   const warm=new THREE.PointLight(0x4cc8d5,90,140);warm.position.set(22,18,-15);scene.add(warm);world.userData.energyLight=warm;
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(380,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:"varying vec3 vWorld; void main(){vec4 p=modelMatrix*vec4(position,1.0);vWorld=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",fragmentShader:"varying vec3 vWorld; void main(){float h=normalize(vWorld).y;vec3 low=vec3(0.025,0.085,0.12);vec3 mid=vec3(0.055,0.18,0.24);vec3 high=vec3(0.012,0.035,0.07);float a=smoothstep(-0.18,0.38,h);float b=smoothstep(0.22,0.9,h);vec3 col=mix(low,mid,a);col=mix(col,high,b);float glow=exp(-pow((h-0.08)*9.0,2.0));col+=vec3(0.12,0.22,0.23)*glow*0.35;gl_FragColor=vec4(col,1.0);}"}));sky.renderOrder=-100;scene.add(sky);
+  const sun=new THREE.Mesh(new THREE.SphereGeometry(10,32,20),new THREE.MeshBasicMaterial({color:0x9ddfe2}));sun.position.set(-48,48,-145);scene.add(sun);const sunHalo=new THREE.Mesh(new THREE.SphereGeometry(16,32,20),new THREE.MeshBasicMaterial({color:0x4e9fae,transparent:true,opacity:.16,side:THREE.BackSide,depthWrite:false}));sunHalo.position.copy(sun.position);scene.add(sunHalo);
   const gold=new THREE.PointLight(0xd8a96d,70,110);gold.position.set(-28,12,-10);scene.add(gold);
   cityGroup=new THREE.Group();scene.add(cityGroup);buildCity();buildAerialNetwork();buildStars();buildSpecialWorlds();clock=new THREE.Clock();
   addEventListener("resize",resizeWorld);renderer.setAnimationLoop(renderWorld);
@@ -98,9 +100,11 @@ function building(x,z,w,h,d,seed){
   if(seed%3===1){for(const side of [-1,1]){const rib=new THREE.Mesh(new THREE.BoxGeometry(.09,h*.92,.09),mat(0x5e8791,.25,.72,0x1d7b86,.45));rib.position.set(side*(w/2-.16),h*.5,d/2+.055);group.add(rib)}}
   const rows=Math.min(18,Math.floor(h/2.1)),cols=Math.max(2,Math.floor(w/.85));
   const geo=new THREE.BoxGeometry(.36,.065,.035),positions=[];
-  for(let r=1;r<rows;r++)for(let c=0;c<cols;c++){if(((r*7+c*11+seed*3)%9)<5)continue;const m=(r+c+seed)%7===0?goldWindow:windowMat;const win=new THREE.Mesh(geo,m);win.position.set(-w/2+.48+c*(w-.9)/Math.max(1,cols-1),r*(h/rows),d/2+.022);group.add(win)}
+  for(let r=1;r<rows;r++)for(let c=0;c<cols;c++){if(((r*7+c*11+seed*3)%9)<5)continue;const m=(r+c+seed)%7===0?goldWindow:windowMat,px=-w/2+.48+c*(w-.9)/Math.max(1,cols-1),py=r*(h/rows);const front=new THREE.Mesh(geo,m);front.position.set(px,py,d/2+.022);group.add(front);if(seed%2===0){const rear=new THREE.Mesh(geo,m);rear.position.set(px,py,-d/2-.022);rear.rotation.y=Math.PI;group.add(rear)}if(c===0&&seed%3===0){const sideA=new THREE.Mesh(geo,m);sideA.position.set(w/2+.022,py,0);sideA.rotation.y=Math.PI/2;group.add(sideA);const sideB=new THREE.Mesh(geo,m);sideB.position.set(-w/2-.022,py,0);sideB.rotation.y=-Math.PI/2;group.add(sideB)}}
   if(seed%3===0){const strip=new THREE.Mesh(new THREE.BoxGeometry(.055,h*.8,.05),mat(0x74e2e8,.2,.4,0x3bbecb,1.5));strip.position.set(w/2-.13,h*.5,d/2+.04);group.add(strip)}
-  group.userData.inspectTitle="New city tower";group.userData.inspectDescription="A newly placed structure has been added to the live NEXA city model. Its height and location become part of the evolving skyline.";group.userData.inspectScene=2;group.userData.inspectSpecs=["NEW BUILD","CITY FORGE","LIVE MODEL"];cityGroup.add(group);return group;
+  if(seed%7===0){const garden=new THREE.Mesh(new THREE.BoxGeometry(w*.68,.16,d*.68),mat(0x286e62,.9,.05,0x103d32,.35));garden.position.y=h+.24;group.add(garden);for(let t=0;t<3;t++){const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),mat(0x397f69,.9,.02));shrub.position.set((t-1)*w*.18,h+.8,0);group.add(shrub)}}
+  if(seed%9===0){const pad=new THREE.Mesh(new THREE.RingGeometry(1.1,1.28,32),goldWindow);pad.rotation.x=-Math.PI/2;pad.position.y=h+.26;group.add(pad)}
+  cityGroup.add(group);return group;
 }
 function setInspect(o,title,description,sceneId,specs=[]){o.userData.inspectTitle=title;o.userData.inspectDescription=description;o.userData.inspectScene=sceneId;o.userData.inspectSpecs=specs;return o}
 function addConstructionToWorld(){
