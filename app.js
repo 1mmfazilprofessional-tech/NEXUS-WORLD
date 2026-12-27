@@ -46,7 +46,7 @@ viewport.addEventListener("pointercancel",endOrbit);
 $$("[data-action]").forEach(b=>b.addEventListener("click",()=>handleAction(b.dataset.action)));
 function handleAction(action){
   if(action==="enter-city"){goTo(1);showToast("AERO GRID CONNECTED · EXPLORE THE CITY")}
-  if(action==="toggle-corridor"){corridorActive=!corridorActive;const b=$("#corridorStatus");b.textContent=corridorActive?"ACTIVE":"CLOSED";const g=scene?.getObjectByName("aero-environment");if(g?.userData.corridor)g.userData.corridor.visible=corridorActive;showToast(corridorActive?"CENTRAL CORRIDOR REOPENED":"CENTRAL CORRIDOR CLOSED · ROUTES RE-ROUTED")}
+  if(action==="toggle-corridor"){corridorActive=!corridorActive;const b=$("#corridorStatus");b.textContent=corridorActive?"ACTIVE":"CLOSED";const g=scene?.getObjectByName("aero-environment");if(g?.userData.corridor)g.userData.corridor.visible=corridorActive;if(g?.userData.secondaryRoute)g.userData.secondaryRoute.visible=corridorActive;showToast(corridorActive?"CENTRAL CORRIDOR REOPENED":"CENTRAL CORRIDOR CLOSED · ROUTES RE-ROUTED")}
   if(action==="construct"){const n=$("#buildingCount");n.textContent=String(Number(n.textContent)+1);addConstructionToWorld();showToast($("#forgeType").textContent+" ADDED TO 3D CITY MODEL")}
   if(action==="emergency"){emergencyActive=!emergencyActive;const c=scene?.getObjectByName("control-environment");if(c?.userData.alertBeacon)c.userData.alertBeacon.visible=emergencyActive;showToast(emergencyActive?"EMERGENCY DRILL ACTIVE · RESPONSE TEAMS DISPATCHED":"DRILL COMPLETE · RESPONSE NETWORK NOMINAL")}
   if(action==="run-simulation")runScenario();
@@ -168,7 +168,7 @@ function buildSpecialWorlds(){
   const routeCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-45,25,-24),new THREE.Vector3(-20,35,-8),new THREE.Vector3(8,31,12),new THREE.Vector3(38,25,25)]);
   const route=new THREE.Mesh(new THREE.TubeGeometry(routeCurve,90,.12,8,false),glow);aero.add(route);aero.userData.corridor=route;
   const routeCurve2=new THREE.CatmullRomCurve3([new THREE.Vector3(-35,18,32),new THREE.Vector3(-8,28,14),new THREE.Vector3(20,29,-8),new THREE.Vector3(45,20,-28)]);
-  aero.add(new THREE.Mesh(new THREE.TubeGeometry(routeCurve2,90,.08,8,false),goldGlow));
+  const secondaryRoute=new THREE.Mesh(new THREE.TubeGeometry(routeCurve2,90,.08,8,false),goldGlow);aero.add(secondaryRoute);aero.userData.secondaryRoute=secondaryRoute;
 
   // CITY FORGE: tower under construction, cranes, scaffold and active lift core.
   const forge=makeGroup("forge-environment");
@@ -192,7 +192,7 @@ function buildSpecialWorlds(){
   const plinth=new THREE.Mesh(new THREE.CylinderGeometry(12,14,2,48),dark);plinth.position.y=1;command.add(plinth);
   const monolith=new THREE.Mesh(new THREE.CylinderGeometry(3.2,4.4,28,8),mat(0x1c3d4b,.22,.82,0x287c8a,.8));monolith.position.y=16;command.add(monolith);const alertBeacon=new THREE.Mesh(new THREE.TorusGeometry(5,.24,8,48),new THREE.MeshBasicMaterial({color:0xff554f}));alertBeacon.rotation.x=Math.PI/2;alertBeacon.position.y=30;alertBeacon.visible=false;command.add(alertBeacon);control.userData.alertBeacon=alertBeacon;
   const ring1=new THREE.Mesh(new THREE.TorusGeometry(10,.18,8,90),glow);ring1.position.y=10;ring1.rotation.x=.18;command.add(ring1);
-  const ring2=new THREE.Mesh(new THREE.TorusGeometry(14,.1,8,100),goldGlow);ring2.position.y=18;ring2.rotation.x=1.1;command.add(ring2);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(14,.1,8,100),goldGlow);ring2.position.y=18;ring2.rotation.x=1.1;command.add(ring2);control.userData.commandRing=ring2;
   for(let i=0;i<6;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(2.4,4,1.3),metal);const a=i*Math.PI/3;p.position.set(Math.cos(a)*8,4,Math.sin(a)*8);p.lookAt(0,4,0);command.add(p)}
   setInspect(command,"NEXA CONTROL / City Intelligence","The command layer visualises energy, water, mobility and network health as one coordinated system. Its operations model helps operators identify stress, compare responses and trigger emergency procedures.",3,["ENERGY GRID","TRANSIT FLOW","NETWORK HEALTH"]);
   for(let i=0;i<12;i++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.2,8,8),i%3===0?goldGlow:glow);const a=i*Math.PI/6;dot.position.set(Math.cos(a)*18,12+Math.sin(a*2)*4,Math.sin(a)*18);control.add(dot)}
@@ -228,10 +228,11 @@ function buildSpecialWorlds(){
 
   // OCEAN FRONTIER: deep-sea habitat, pressure domes, research spine and submersible.
   const ocean=makeGroup("ocean");
-  const seabed=new THREE.Mesh(new THREE.PlaneGeometry(170,130),mat(0x082b3b,.98,.05));seabed.rotation.x=-Math.PI/2;seabed.position.y=-5;ocean.add(seabed);
+  const seabed=new THREE.Mesh(new THREE.PlaneGeometry(170,130),mat(0x082b3b,.98,.05));seabed.rotation.x=-Math.PI/2;seabed.position.y=-5;ocean.add(seabed);const abyssLight=new THREE.PointLight(0x1689a9,26,110);abyssLight.position.set(0,22,10);ocean.add(abyssLight);const deepFill=new THREE.PointLight(0x2f9eb2,14,90);deepFill.position.set(-35,5,-28);ocean.add(deepFill);
   const domeMat=new THREE.MeshPhysicalMaterial({color:0x6fc7d5,metalness:.12,roughness:.06,transmission:.78,transparent:true,opacity:.34,thickness:1.2,side:THREE.DoubleSide});
   for(let i=0;i<5;i++){const x=-22+(i%3)*22,z=-12+Math.floor(i/3)*22;const domeGroup=new THREE.Group();domeGroup.position.set(x,-4,z);ocean.add(domeGroup);const dome=new THREE.Mesh(new THREE.SphereGeometry(7,32,20,0,Math.PI*2,0,Math.PI/2),domeMat);dome.position.y=1;domeGroup.add(dome);const base=new THREE.Mesh(new THREE.CylinderGeometry(7,7,.8,40),mat(0x456d79,.3,.72));base.position.y=-3;domeGroup.add(base);const inner=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,3,12),mat(0x1a5363,.3,.72,0x247e95,.8));inner.position.y=-1.5;domeGroup.add(inner);const ring=new THREE.Mesh(new THREE.TorusGeometry(7,.15,8,48),glow);ring.rotation.x=Math.PI/2;ring.position.y=-2.6;domeGroup.add(ring);setInspect(domeGroup,"OCEAN FRONTIER / Pressure Habitat","A modular deep-ocean research habitat uses transparent pressure domes, sealed access corridors and marine sensor networks. The depth control changes the habitat's conceptual operating depth.",7,["PRESSURE SHELL","MARINE SENSORS","SUBSEA TRANSIT"])}
   const tunnel=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,44,16,1,true),new THREE.MeshPhysicalMaterial({color:0x6fd5e4,transmission:.65,transparent:true,opacity:.22,roughness:.1,side:THREE.DoubleSide}));tunnel.rotation.z=Math.PI/2;tunnel.position.set(0,-3,0);ocean.add(tunnel);
+  const bubbleGeo=new THREE.BufferGeometry(),bubblePos=new Float32Array(180*3);for(let i=0;i<180;i++){bubblePos[i*3]=(Math.random()-.5)*110;bubblePos[i*3+1]=-4+Math.random()*45;bubblePos[i*3+2]=(Math.random()-.5)*90}bubbleGeo.setAttribute("position",new THREE.BufferAttribute(bubblePos,3));const bubbles=new THREE.Points(bubbleGeo,new THREE.PointsMaterial({color:0x75d9e8,size:.42,transparent:true,opacity:.42}));ocean.add(bubbles);ocean.userData.bubbles=bubbles;
   const sub=new THREE.Group();sub.name="submersible";sub.visible=false;const hull=new THREE.Mesh(new THREE.CapsuleGeometry(1.2,5,6,12),mat(0xb6c6c6,.2,.8,0x2d7483,.6));hull.rotation.z=Math.PI/2;sub.add(hull);const window=new THREE.Mesh(new THREE.SphereGeometry(.9,16,12),new THREE.MeshPhysicalMaterial({color:0x7ce3ed,transmission:.6,transparent:true,opacity:.7}));window.scale.set(1.3,.7,.8);window.position.x=1.6;sub.add(window);sub.position.set(0,-1,17);ocean.add(sub);setInspect(sub,"Deep Explorer / Submersible","A crewed research craft surveys the habitat perimeter, checks structural sensors and maps the surrounding marine environment.",7,["DEEP EXPLORATION","REMOTE SENSING"]);
   ocean.userData.submersible=sub;
 }
@@ -240,10 +241,11 @@ function setWorldMood(i){
   const colors=[0x081722,0x0a1c2a,0x15202b,0x091724,0x101c2a,0x0b2028,0x071321,0x062333,0x101d2b];
   scene.background.setHex(colors[i]);scene.fog.color.setHex(colors[i]);
   cityGroup.visible=i<=5||i===8;
+  flyingVehicles.forEach(v=>v.visible=i<=5||i===8);groundVehicles.forEach(v=>v.visible=i<=5||i===8);
   stars.visible=i===6||i===8;
   ["aero-environment","forge-environment","control-environment","lab-environment","autonomous-environment","orbital","ocean"].forEach((name,k)=>{const g=scene.getObjectByName(name);if(g)g.visible=(i===k+1)});
   const positions=[
-    [0,24,66],[4,31,65],[12,28,61],[0,30,65],[-3,25,58],[0,24,62],[0,18,58],[0,14,56],[0,25,70]
+    [0,24,66],[4,31,65],[12,28,61],[0,30,65],[-3,25,58],[0,24,62],[0,12,31],[0,9,34],[0,25,70]
   ];
   camera.position.set(...positions[i]);
   orbitTarget.set(...([ [0,12,0],[0,12,0],[8,12,-5],[0,12,-5],[-2,8,-5],[0,8,-5],[0,0,-8],[0,-1,0],[0,12,0] ][i]));
@@ -279,9 +281,9 @@ function renderWorld(){if(!renderer)return;const t=clock.getElapsedTime();const 
   groundVehicles.forEach((v,i)=>{const u=v.userData,a=t*u.speed+u.phase;v.position.x=Math.cos(a)*u.radius;v.position.z=Math.sin(a)*u.radius*.75;v.rotation.y=-a+Math.PI/2});
   const labEnv=scene.getObjectByName("lab-environment");if(labEnv?.userData.hologram){const k=labEnv.userData.hologram;k.rotation.y=t*.22;k.rotation.x=t*.13}
   const auto=scene.getObjectByName("autonomous-environment");if(auto){const depot=auto.children[0];depot?.children.forEach(o=>{if(o.type==="Group"&&o.userData.base!==undefined){o.rotation.y=Math.sin(t*.65+o.userData.base)*.22}})}
-  const ocean=scene.getObjectByName("ocean");if(ocean?.userData.submersible&&submersible){const sub=ocean.userData.submersible;sub.position.x=Math.sin(t*.28)*13;sub.position.y=-1+Math.sin(t*.9)*.55;sub.rotation.y=Math.cos(t*.28)*.18}
+  const ocean=scene.getObjectByName("ocean");if(ocean?.userData.submersible&&submersible){const sub=ocean.userData.submersible;sub.position.x=Math.sin(t*.28)*13;sub.position.y=-1+Math.sin(t*.9)*.55;sub.rotation.y=Math.cos(t*.28)*.18}if(ocean?.userData.bubbles){ocean.userData.bubbles.position.y=Math.sin(t*.2)*.7;ocean.userData.bubbles.rotation.y=t*.006}
   const forge=scene.getObjectByName("forge-environment");if(forge){const crane=forge.children[0]?.children.find(o=>o.type==="Group");if(crane)crane.rotation.y=Math.sin(t*.18)*.08}
-  if(emergencyActive){const c=scene.getObjectByName("control-environment")?.userData.alertBeacon;if(c)c.rotation.z=t*1.8}if(stars)stars.rotation.y=t*.002;
+  const controlEnv=scene.getObjectByName("control-environment");if(controlEnv?.userData.commandRing)controlEnv.userData.commandRing.rotation.y=t*.12;if(emergencyActive){const c=controlEnv?.userData.alertBeacon;if(c)c.rotation.z=t*1.8}if(stars)stars.rotation.y=t*.002;
   renderer.render(scene,camera);
 }
 function applyOrbitCamera(){if(!camera)return;camera.position.setFromSpherical(orbitSpherical).add(orbitTarget);camera.lookAt(orbitTarget)}
