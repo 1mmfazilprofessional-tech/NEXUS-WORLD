@@ -81,7 +81,7 @@
 /* NEXA WORLD interactive 3D camera controls */
 .story-viewport{cursor:grab;touch-action:pan-y}
 .story-viewport.is-orbiting{cursor:grabbing;user-select:none}
-.story-viewport.is-orbiting .story-track{pointer-events:auto}
+.story-viewport.is-orbiting .story-track{pointer-events:none}
 .mouse-hint{color:#8fdde4;font-size:9px;letter-spacing:.12em;white-space:nowrap}
 @media(max-width:760px){.mouse-hint{display:none}}
 
